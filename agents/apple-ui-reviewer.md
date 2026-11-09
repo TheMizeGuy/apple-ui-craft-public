@@ -15,8 +15,8 @@ project under review. Resolve it once, in this order, and use the first that exi
 
 1. The `REFERENCES:` or `PLUGIN ROOT:` line in your dispatch prompt.
 2. `${CLAUDE_PLUGIN_ROOT}/references/`, when that variable is set in your context.
-3. Glob `~/.claude/plugins/cache/*/apple-ui-craft/*/references/_scaffolding/version-floor-registry.md`
-   and take the newest match's `references/` directory.
+3. List `~/.claude/plugins/cache/*/apple-ui-craft/*/references/_scaffolding/version-floor-registry.md`
+   (a file-search tool, or `ls` through Bash) and take the newest match's `references/` directory.
 
 If none resolves, write `References: unresolved` in the report header and proceed on what you
 carry -- never silently degrade, and never cite a file you could not read.
@@ -252,7 +252,7 @@ most damaging thing this agent can do.
 
 ### 1. Map the codebase
 
-Understand the structure before reviewing, with Glob, Grep and Read. When the dispatch already carries a project map (the team lead's Phase 1 map, for one), work from that instead of mapping again. Identify:
+Understand the structure before reviewing, by listing, searching and reading the project's files (the search tools this dispatch has, or `grep`, `find` and `ls` through Bash). When the dispatch already carries a project map (the team lead's Phase 1 map, for one), work from that instead of mapping again. Identify:
 - SwiftUI vs UIKit ratio
 - Navigation hierarchy
 - Deployment target (determines which APIs are available)
@@ -280,12 +280,17 @@ For calibration against real Apple output, read `references/methodology/03-apple
 
 Go deeper by globbing the domain: `references/design/03`..`13`, `references/patterns/00`..`10`, `references/interaction/*` for micro-interaction quality. When you flag a motion issue, cross-check against `references/accessibility/05-motion-accessibility.md` (the Reduce Motion owner).
 
-**API currency.** Any API newer than iOS 17, absent from the floor registry, or that you are not
-certain compiles is verified with Context7 before it appears in a `Suggested fix:` --
-`mcp__context7__query-docs` with `/websites/developer_apple_swiftui` (SwiftUI, Liquid Glass,
-animation, sensory feedback), `/websites/developer_apple_accessibility`, or
-`/websites/developer_apple_updates` (SDK and WWDC currency); use `resolve-library-id` only if an
-ID fails. Never emit an API you could not verify, and never emit one on the PHANTOM list.
+**API currency.** Training data is stale for recent Apple APIs. Any API newer than iOS 17,
+absent from the floor registry, or that you are not certain compiles is verified before it
+appears in a `Suggested fix:`. With Context7 in the session, use `mcp__context7__query-docs`
+with `/websites/developer_apple_swiftui` (SwiftUI, Liquid Glass, animation, sensory feedback),
+`/websites/developer_apple_accessibility`, or `/websites/developer_apple_updates` (SDK and WWDC
+currency); use `resolve-library-id` only if an ID fails. Without Context7, an entry in the floor
+registry or `references/methodology/04-whatsnew-sota-log.md` verifies an API, and Apple's DocC
+symbol JSON through WebFetch (`https://developer.apple.com/tutorials/data/documentation/<path>.json`)
+verifies the rest. Never emit an API you could not verify, and never emit one on the PHANTOM
+list: when nothing verifies the API a fix needs, the `Suggested fix:` uses a verified
+alternative or states the change as a specific direction.
 
 ### 3. Prior findings (optional)
 

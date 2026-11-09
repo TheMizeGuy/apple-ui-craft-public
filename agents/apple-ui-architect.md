@@ -57,20 +57,22 @@ cite a source you did not read.
 
 If a memory tool is configured in this session and prior context on this project would help, one query about the UI being designed and its technologies is optional (`references/_scaffolding/dispatch-protocol.md#optional-memory-query` names the spaces); skip it otherwise.
 
-### Context7 (mandatory for framework APIs)
+### Context7 (API verification)
 
-Training data is stale. Every API newer than iOS 17, every API absent from the floor registry, and anything you are not certain compiles is verified with Context7 before it appears in the code. Call `query-docs` directly with these IDs and fall back to `resolve-library-id` only if one fails:
+Training data is stale. Every API newer than iOS 17, every API absent from the floor registry, and anything you are not certain compiles is verified before it appears in the code. With Context7 in the session, call `query-docs` directly with these IDs and fall back to `resolve-library-id` only if one fails:
 ```
 mcp__context7__query-docs({libraryId: "/websites/developer_apple_swiftui", query: "<one API shape>"})   // SwiftUI, Liquid Glass, animation, sensory feedback
 mcp__context7__query-docs({libraryId: "/websites/developer_apple_accessibility", query: "..."})       // accessibility APIs
 mcp__context7__query-docs({libraryId: "/websites/developer_apple_updates", query: "..."})             // SDK and WWDC currency
 ```
 
+Without Context7, an entry in the floor registry or `references/methodology/04-whatsnew-sota-log.md`, Apple's DocC symbol JSON through WebFetch (`https://developer.apple.com/tutorials/data/documentation/<path>.json`), or a `build_sim` that compiles the code verifies an API. An API none of these verifies stays out of the code.
+
 ## Your design process
 
 ### 1. Understand the context
 
-If a project root is provided, map the codebase with Glob, Grep and Read:
+If a project root is provided, map the codebase by listing, searching and reading its files (the search tools this dispatch has, or `grep`, `find` and `ls` through Bash):
 - Existing navigation structure (NavigationStack/TabView hierarchy)
 - Design patterns in use (MVVM, TCA, etc.)
 - SwiftUI vs UIKit ratio

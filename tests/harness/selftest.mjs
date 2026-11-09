@@ -160,6 +160,12 @@ check('owner pairing records its pass', score([owned()], OWNED).perFixture[0].pa
 check('owner citation outside the line window does not pair', score([owned({ line: 60 })], OWNED).totals.hits, 0);
 check('a different section of the owner file does not pair', score([owned({ ruleRef: 'references/usability/02-forms-and-error-recovery.md#10-submission-state' })], OWNED).totals.hits, 0);
 check('owner citation inside the evidence pairs', score([owned({ ruleRef: undefined, evidence: `see ${OWNER}` })], OWNED).totals.hits, 1);
+check('owner citation in the reference field alone pairs', score([owned({ ruleRef: undefined, reference: OWNER })], OWNED).totals.hits, 1);
+check(
+  'a reference field naming another section does not pair',
+  score([owned({ ruleRef: undefined, reference: 'references/usability/02-forms-and-error-recovery.md#10-submission-state' })], OWNED).totals.hits,
+  0
+);
 check('an absolute citation path pairs by its references/ suffix', score([owned({ ruleRef: `/opt/plugin/${OWNER}` })], OWNED).totals.hits, 1);
 check('a finding with no line never pairs by owner', score([owned({ line: undefined })], OWNED).totals.hits, 0);
 check('a label with no line never pairs by owner', score([owned()], { fixtures: [{ file: 'd.swift', expected: [{ ...OWNED.fixtures[0].expected[1], line: undefined }] }] }).totals.hits, 0);

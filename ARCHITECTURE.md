@@ -1,6 +1,6 @@
 # apple-ui-craft -- Architecture
 
-Internal map of files, responsibilities, and cross-references. Not loaded by Claude at runtime -- for human reading and build-time agent coordination. This tree is the single source of truth for the reference library; regenerate the counts from `ls references/**/*.md` if they drift.
+Internal map of files, responsibilities, and cross-references. Read at runtime for its reference <-> agent matrix: `craft-team-lead` passes each specialist its must-read list from it, and `craft-ios-ui` takes a wide sweep's reference sets from it. Otherwise for human reading and build-time agent coordination. This tree is the single source of truth for the reference library; regenerate the counts from `ls references/**/*.md` if they drift.
 
 ## Mission
 
@@ -172,7 +172,7 @@ Tiering: Stage A (existing corrected + recreates) and the P0/P1 expansion ship t
 | `design-ios` | `apple-ui-architect` (then `accessibility-engineer` for an a11y pass) | Sequential |
 | `review-ios-ui` | `apple-ui-reviewer` + `animation-haptics-engineer` + `accessibility-engineer` | Parallel, then merge |
 | `optimize-ios-ui` | `animation-haptics-engineer` + `performance-engineer` | Parallel, then merge |
-| `craft-ios-ui` | `craft-team-lead` orchestrates all 5 review specialists in phases (audit -> plan -> apply per user approval) | Multi-pass; team lead owns dispatch, subject to runtime grants and nesting depth |
+| `craft-ios-ui` | `craft-team-lead` orchestrates all 5 review specialists in phases (audit -> plan -> apply per user approval) | Multi-pass; team lead owns dispatch, subject to runtime grants and nesting depth; when the lead cannot dispatch, the session dispatches the 5 specialists itself and applies approved findings |
 | `audit-accessibility` | `accessibility-engineer` (solo, deep) | Single |
 | `integrate-platform` | `platform-engineer` (solo) | Single |
 
@@ -186,11 +186,11 @@ Rule: **every knowledge file (`references/**/*.md` outside `_scaffolding/`) appe
 |---|---|
 | `apple-ui-architect` | design/* (all), patterns/* (all), animation/*, interaction/*, haptics/01-02, accessibility/01-06, performance/03 (launch-crash rules) + performance/04, platform/09, methodology/01-02, methodology/04, **usability/01 (step 3, task flow) + usability/02-05**, **review/03** (whether regular width is earned), exemplars/* (all -- worked screens to steal structure from). Start: design/01-02, patterns/00-01, usability/01 |
 | `apple-ui-reviewer` | design/* (all), patterns/* (all), interaction/*, accessibility/01-05, methodology/03-04 (Apple-sample calibration + API currency), **review/01-03 (format, evidence, density)**, **usability/01-05 (dimensions 9-12)**. Start: review/01-02, design/01-02, design/07, patterns/01. Runs the 11-row a11y/perf gate |
-| `animation-haptics-engineer` | animation/* (all), interaction/* (all), haptics/* (all), accessibility/05, **review/01-02**. Owns interaction/ + haptics/ |
-| `accessibility-engineer` | accessibility/* (all, and **08-wcag-2-2-mapping.md is the audit checklist**), design/03-04, design/06, patterns/01, **review/01-02**, **usability/01-05** (the structural WCAG criteria: 3.3.x, 3.2.3, and the Dynamic Type analogues of 1.4.4/1.4.10). Owns accessibility/ |
-| `performance-engineer` | performance/* (all), animation/01, interaction/01, **review/01-02**. Owns performance/ |
-| `platform-engineer` | platform/* (all), cross-platform/* (all), design/07, design/14 (the artwork side of alternate icons), patterns/03 + patterns/10 (TipKit, drag-drop surfaces in its matrix), **review/01-02**, **usability/01** (integrations are entry points into flows). Owns platform/ + cross-platform/ |
-| `craft-team-lead` | Routes only; reads **review/01** deeply, because merge and dedup key on its dimension registry and field names. All other references reachable through the specialists above -- zero orphans |
+| `animation-haptics-engineer` | animation/* (all), interaction/* (all), haptics/* (all), accessibility/05, methodology/04 (API currency), **review/01-02**. Owns interaction/ + haptics/ |
+| `accessibility-engineer` | accessibility/* (all, and **08-wcag-2-2-mapping.md is the audit checklist**), design/03-04, design/06, patterns/01, methodology/04 (API currency), **review/01-02**, **usability/01-05** (the structural WCAG criteria: 3.3.x, 3.2.3, and the Dynamic Type analogues of 1.4.4/1.4.10). Owns accessibility/ |
+| `performance-engineer` | performance/* (all), interaction/01, methodology/04 (API currency), **review/01-02**. Owns performance/ |
+| `platform-engineer` | platform/* (all), cross-platform/* (all), design/07, design/14 (the artwork side of alternate icons), patterns/03 + patterns/10 (TipKit, drag-drop surfaces in its matrix), methodology/04 (API currency), **review/01-02**, **usability/01** (integrations are entry points into flows). Owns platform/ + cross-platform/ |
+| `craft-team-lead` | Routes only; reads **review/01** deeply, because merge and dedup key on its dimension registry and field names, and **review/02**'s confidence calibration, because the merge downgrades any finding above its cap. All other references reachable through the specialists above -- zero orphans |
 
 `references/review/` is read by every agent: `01-finding-format.md` is the single source of truth for the finding template, severity scale, confidence enum, and dimension registry, and `02-evidence-pipeline.md` is the single source of truth for review modes and the geometry evidence rule. An agent that restates either is a bug in that agent file, since the merge gate follows only one copy.
 | exemplars/ | Read by apple-ui-architect (all 5) and routed by team-lead to the owning specialist (01 architect/reviewer, 02 animation-haptics, 03 accessibility, 04 performance, 05 platform) |

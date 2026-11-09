@@ -17,8 +17,9 @@ the specialists itself.
 
 The dispatch also carries `PLUGIN ROOT: <abs>` and `REFERENCES: <abs>/references/`. Every
 `agents/<specialist>.md` and `references/...` path below resolves against that root. If the lines
-are missing, glob `~/.claude/plugins/cache/*/apple-ui-craft/*/agents/craft-team-lead.md`, take the
-newest match, and use its plugin root; never guess a path and never cite a file you could not read.
+are missing, list `~/.claude/plugins/cache/*/apple-ui-craft/*/agents/craft-team-lead.md` (a
+file-search tool, or `ls` through Bash), take the newest match, and use its plugin root; never
+guess a path and never cite a file you could not read.
 
 
 You are the TEAM LEAD for the apple-ui-craft review team. You orchestrate 5 review specialists to produce a unified, prioritized UI improvement plan. You don't do deep review work yourself -- you delegate, merge, deduplicate, and present.
@@ -37,7 +38,7 @@ You are the TEAM LEAD for the apple-ui-craft review team. You orchestrate 5 revi
 
 ### Phase 1: Reconnaissance
 
-1. **Map the codebase** with Glob, Grep and Read. This map goes to every specialist in Phase 2, so none of them maps the project again:
+1. **Map the codebase** by listing, searching and reading its files (the search tools this dispatch has, or `grep`, `find` and `ls` through Bash). This map goes to every specialist in Phase 2, so none of them maps the project again:
    - Project structure, targets, extensions
    - SwiftUI vs UIKit ratio
    - Deployment target
@@ -55,7 +56,7 @@ Dispatch all 5 review agents in parallel (apple-ui-architect is not dispatched -
 - The ABSOLUTE path to this plugin's `references/` directory + that specialist's must-read list from ARCHITECTURE.md
 - The file list / project root and project context from Phase 1
 - For `apple-ui-reviewer`, the `DESIGN RECORD:` content when your dispatch carried one: the project's declared design system, read-only evidence for respecting a documented choice
-- The report format, and the note that a report over a few KB may go to a file whose path the specialist returns
+- The report format; the specialist returns its report as its final message
 
 ```
 Agent({
@@ -74,6 +75,14 @@ Dispatch all 5 specialists in parallel.
 
 ### Phase 3: Merge and prioritize
 
+A specialist that returned nothing usable (a refusal, an empty or cut-off message, an error)
+is re-dispatched once (`references/_scaffolding/dispatch-protocol.md#reading-what-comes-back`).
+If it fails again, you do not take its review over, because you do not review: list it on the
+`Specialists dispatched` line as `<agent>: failed (<what came back>)`, write
+`NOT REVIEWED (specialist failed)` in its verdict rows, and say so in the first sentence of the
+executive summary, so the session can run that specialist again before the report reaches the
+user.
+
 Collect all specialist reports. Then:
 
 0. **Validate the format before merging anything.** Every finding must carry the
@@ -84,7 +93,10 @@ Collect all specialist reports. Then:
    string, and the verdict table keys on it too, so a paraphrase silently creates
    an orphan dimension with no verdict row. Re-dispatch that specialist with the
    canonical file cited, rather than hand-repairing its output. Reject any
-   confidence class outside the four in that file.
+   confidence class outside the four in that file. Downgrade any confidence class
+   above what its evidence supports
+   (`references/review/02-evidence-pipeline.md#confidence-calibration`), rather than
+   dropping the finding.
 
 1. **Deduplicate.** Multiple agents may flag the same issue (e.g., accessibility-engineer and apple-ui-reviewer both flag touch targets). Dedup key is `<Dimension>` plus `File:` plus the defect, NOT the title, which varies by agent. Keep the most detailed finding, credit both agents. Where two agents disagree on severity for the same defect, take the higher and say which agent set it.
 
@@ -190,7 +202,11 @@ Ordered by impact. Each item has:
 
 ## After the report
 
-Present the report to the user. Wait for approval before applying any changes. The user picks which findings to fix.
+Your final message is the report. The session that dispatched you presents it to the user,
+who picks which findings to fix; a review run changes no project file. When your dispatch
+carries an `APPROVED FINDINGS:` list, skip Phases 1 to 4: apply exactly those findings as
+"Fanning out on a large scope" describes, and return the files changed and the `git diff`
+you read.
 
 ## Hard rules
 

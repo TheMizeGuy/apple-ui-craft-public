@@ -25,6 +25,8 @@ Agent({
 })
 ```
 
+If the lead reports that it has no `Agent` tool, do not dispatch it again: dispatch the five specialists from the session by plugin name (`apple-ui-craft:<agent>`, each with the same `PLUGIN ROOT:`, `REFERENCES:` and scope lines, and the `DESIGN RECORD:` line for `apple-ui-reviewer`), then merge and report as Phase 3 and the Output structure of `agents/craft-team-lead.md` describe.
+
 **Design record (optional).** Look for `DESIGN.md` (or `Design.md`, `design.md`) at the project root, then in `.agents/context/`, then in `docs/`; the first found wins. When one exists, pass its frontmatter `colors` and `typography` tokens and its Do's and Don'ts section on the `DESIGN RECORD:` line; the team lead hands it to `apple-ui-reviewer` as the project's declared design system, so a choice the project documented is judged as respected coherence rather than an unexamined default. It never exempts an accessibility or correctness finding. The file is read-only and optional: this skill never writes or creates it, and a missing file is a no-op the report does not mention.
 
 The team lead then dispatches all 5 review specialists the same way, each specialist's body inlined into a `general-purpose` dispatch (see "How this agent is dispatched" in `agents/craft-team-lead.md`):
@@ -40,8 +42,8 @@ The team lead then dispatches all 5 review specialists the same way, each specia
 2. **Parallel dispatch** -- all 5 review specialists in parallel
 3. **Merge** -- deduplicate, resolve conflicts, prioritize
 4. **Report** -- unified findings organized by screen, with improvement plan
-5. **User approval** -- user picks which findings to apply
-6. **Apply** -- orchestrator applies approved changes (only with explicit OK)
+5. **User approval** -- the session presents the report; the user picks which findings to apply
+6. **Apply** -- only with the user's explicit OK: the session dispatches `craft-team-lead` again, the same way, with an `APPROVED FINDINGS:` line carrying the approved findings in full. When the lead has no `Agent` tool (the fallback under Dispatch), the session applies them itself: directly on a small set, or through worktree-isolated agents with one non-overlapping file set each on a large one, reading every `git diff` before reporting
 
 ## Scope
 
@@ -67,14 +69,14 @@ Every finding in the merged report uses the canonical template in `references/re
 
 Check the team lead's merged report against each item before presenting it to the user:
 
-1. All 5 specialists reported, and each report has substance -- not a stub or an empty section list.
+1. All 5 specialists reported, and each report has substance -- not a stub or an empty section list. A specialist that failed on both dispatches described below is instead named in the report as not reviewed.
 2. Every finding follows `references/review/01-finding-format.md`: severity and confidence tags, a registry dimension, `File:` and `Current code:` whenever source is in scope, `Evidence:`, a verbatim-applicable `Suggested fix:`, and a `Reference:` citation.
-3. The verdict table has all 10 rows (visual design, density and economy, usability and flow, adaptive layout, animation, haptics, accessibility, performance, platform integration, Overall), each with a verdict from that dimension's fixed vocabulary. Animation and haptics are two rows because they are two verdicts with two vocabularies. `NOT ASSESSED` is a legal value on the six evidence-bounded rows (usability and flow, adaptive layout, animation, haptics, accessibility, performance) and is carried through from the specialist unchanged -- never promoted to a clean verdict during synthesis.
+3. The verdict table has all 10 rows (visual design, density and economy, usability and flow, adaptive layout, animation, haptics, accessibility, performance, platform integration, Overall), each with a verdict from that dimension's fixed vocabulary. Animation and haptics are two rows because they are two verdicts with two vocabularies. `NOT ASSESSED` is a legal value on the six evidence-bounded rows (usability and flow, adaptive layout, animation, haptics, accessibility, performance) and is carried through from the specialist unchanged -- never promoted to a clean verdict during synthesis. A dimension whose specialist failed on both dispatches carries `NOT REVIEWED (specialist failed)` in its rows instead; no other value fills them.
 4. No finding appears twice -- duplicates flagged by multiple specialists are merged with both credited.
 5. The improvement plan is ordered by severity, then effort; every plan item names the finding(s) it addresses.
 6. Praise section present (empty is acceptable only for a genuinely weak codebase -- say so).
 
-One failed item -> one re-dispatch to the offending agent with the concrete gap named; a second failure -> fix the report directly and note the correction.
+One failed item -> one re-dispatch to the offending agent with the concrete gap named; a second failure -> fix the report directly and note the correction. When item 1 fails because a specialist's report is missing, or came back empty, refused or errored, dispatch that specialist from the session by plugin name (with the `PLUGIN ROOT:`, `REFERENCES:` and scope lines, and the `DESIGN RECORD:` line for `apple-ui-reviewer`) and merge its findings in; if it fails there too, write `NOT REVIEWED (specialist failed)` in its verdict rows, say so in the first sentence of the executive summary, and write no CI artifact.
 
 ## When to use this vs. other skills
 

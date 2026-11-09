@@ -40,7 +40,7 @@ Reference: references/<topic>/<file>.md#<section>
 | `Evidence:` | Always on review paths | The measurement, the artifact, or the quoted code and behaviour. "Looks wrong" is not evidence. Numeric and spatial claims follow the geometry rule in `references/review/02-evidence-pipeline.md` |
 | `Current code:` | Whenever source is in scope | Minimal extract, enough to locate and no more |
 | `Suggested fix:` | Always | Verbatim-applicable SwiftUI, or a specific direction when the fix is structural |
-| `Reference:` | Always | The `references/` file and section that grounds the finding. Hard rule 2: no hand-waving |
+| `Reference:` | Always | The `references/` file and section that grounds the finding. Every finding cites its ground; no hand-waving |
 
 ### Optional dimension lines
 
@@ -50,7 +50,7 @@ Additive; they never replace a required field.
 | Line | Used by | Content |
 |---|---|---|
 | `WCAG:` | Accessibility | Criterion number, name, level: `1.4.3 Contrast (Minimum), AA` |
-| `Who is affected:` | Accessibility | `VoiceOver users`, `low vision`, `motor`, `cognitive`, `all` |
+| `Who is affected:` | Accessibility | `VoiceOver users`, `low vision`, `motor`, `cognitive`, `hearing`, `all` |
 | `Availability:` | Anything version-gated | The floor and its registry entry: `iOS 17.0+, version-floor-registry.md#ios-170` |
 | `Impact:` | Performance | Metric with a measured or estimated delta: `body re-evaluations 240/scroll -> ~12, measured in Instruments` |
 | `Measurement:` | Density, layout, adaptive geometry | The numbers: `content 640pt of 1024pt (62%), 384pt unused` |
@@ -259,7 +259,7 @@ Reference: references/usability/05-adaptive-review-method.md#4-dynamic-type-is-t
 | Wrong | Why it fails |
 |---|---|
 | Inventing a dimension name | Dedup misses it; it gets no verdict row |
-| Omitting `Evidence:` on a review finding | The verifier cannot distinguish it from a guess |
+| Omitting `Evidence:` on a review finding | The merge cannot distinguish it from a guess |
 | `Why it matters:` restating `Issue:` | The field exists to name the user consequence |
 | A fifth confidence class | The merge gate rejects it |
 | A geometry claim with no measurement | See `references/review/02-evidence-pipeline.md` |

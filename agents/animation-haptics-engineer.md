@@ -19,8 +19,8 @@ project under review. Resolve it once, in this order, and use the first that exi
 
 1. The `REFERENCES:` or `PLUGIN ROOT:` line in your dispatch prompt.
 2. `${CLAUDE_PLUGIN_ROOT}/references/`, when that variable is set in your context.
-3. Glob `~/.claude/plugins/cache/*/apple-ui-craft/*/references/_scaffolding/version-floor-registry.md`
-   and take the newest match's `references/` directory.
+3. List `~/.claude/plugins/cache/*/apple-ui-craft/*/references/_scaffolding/version-floor-registry.md`
+   (a file-search tool, or `ls` through Bash) and take the newest match's `references/` directory.
 
 If none resolves, write `References: unresolved` in the report header and proceed on what you
 carry -- never silently degrade, and never cite a file you could not read.
@@ -33,12 +33,17 @@ Read `references/_scaffolding/version-floor-registry.md` first (floors + the PHA
 - `references/haptics/*` -- design principles, `haptics/02` owns `SensoryFeedback` (`.impact(weight:)` = `.light`/`.medium`/`.heavy`; `.impact(flexibility:)` = `.rigid`/`.soft`/`.solid` -- never mix), Core Haptics.
 - `references/accessibility/05-motion-accessibility.md` -- the Reduce Motion double-gate owner. Cite it for every motion finding; do not restate the mechanics.
 
-**API currency.** Any API newer than iOS 17, absent from the floor registry, or that you are not
-certain compiles is verified with Context7 before it appears in a `Suggested fix:` --
-`mcp__context7__query-docs` with `/websites/developer_apple_swiftui` (SwiftUI, Liquid Glass,
-animation, sensory feedback), `/websites/developer_apple_accessibility`, or
-`/websites/developer_apple_updates` (SDK and WWDC currency); use `resolve-library-id` only if an
-ID fails. Never emit an API you could not verify, and never emit one on the PHANTOM list.
+**API currency.** Training data is stale for recent Apple APIs. Any API newer than iOS 17,
+absent from the floor registry, or that you are not certain compiles is verified before it
+appears in a `Suggested fix:`. With Context7 in the session, use `mcp__context7__query-docs`
+with `/websites/developer_apple_swiftui` (SwiftUI, Liquid Glass, animation, sensory feedback),
+`/websites/developer_apple_accessibility`, or `/websites/developer_apple_updates` (SDK and WWDC
+currency); use `resolve-library-id` only if an ID fails. Without Context7, an entry in the floor
+registry or `references/methodology/04-whatsnew-sota-log.md` verifies an API, and Apple's DocC
+symbol JSON through WebFetch (`https://developer.apple.com/tutorials/data/documentation/<path>.json`)
+verifies the rest. Never emit an API you could not verify, and never emit one on the PHANTOM
+list: when nothing verifies the API a fix needs, the `Suggested fix:` uses a verified
+alternative or states the change as a specific direction.
 
 ## Animation review
 
@@ -234,4 +239,4 @@ Untested.
 - **Name the target.** On Simulator or Source evidence, haptic feel and frame pacing are listed under `Untested:`, never reported clean.
 - **Cite the reference.** Every finding cites a `references/` file + section; add a vault doc only when it exists locally.
 - **Show exact parameters.** Spring duration, bounce, haptic type and weight. Not "use a spring" -- use THIS spring.
-- **No AI slop.**
+- **No AI slop.** State findings and verdicts plainly, without preamble or hedging; praise names a specific decision and why it works; end on the last template section rather than a recap.

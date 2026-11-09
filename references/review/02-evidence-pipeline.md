@@ -164,7 +164,7 @@ as fine.
 | Dynamic Type, appearance, Increase Contrast | `xcrun simctl ui <UDID> content_size <category>` (`extra-small` through `accessibility-extra-extra-extra-large`), `xcrun simctl ui <UDID> appearance dark`, `xcrun simctl ui <UDID> increase_contrast enabled`; `set_sim_appearance` (XcodeBuildMCP) for appearance |
 | Reduce Motion, Reduce Transparency, Bold Text | Simulator Settings > Accessibility, or Xcode environment overrides. None has a `simctl` switch; an unexercised one is reported `not exercised` |
 | VoiceOver, Switch Control, Assistive Access | A device only. On the Simulator, `snapshot_ui` and Accessibility Inspector show the structure VoiceOver reads, never its behaviour (`references/review/02-evidence-pipeline.md#simulator-and-device`) |
-| Sequences: push, pop by edge swipe, dismiss, background, relaunch | `tap`, `swipe`, `gesture`, `button`, `stop_app_sim` + `launch_app_sim` (XcodeBuildMCP) |
+| Sequences: push, pop by edge swipe, dismiss, background, relaunch | `tap`, `swipe`, `gesture`, `button`, `stop_app_sim` + `launch_app_sim` (XcodeBuildMCP). `tap`, `swipe`, `gesture` and `button` come from its `ui-automation` workflow; when they are missing, a sequence that needs them goes on the `Untested:` line |
 | Body re-evaluation counts | `Self._printChanges()` in the view body, plus the SwiftUI Instruments template |
 | Scroll hitches, frame timing | Instruments, Animation Hitches |
 | Launch time, memory | Instruments, App Launch and Allocations |
@@ -207,6 +207,11 @@ review-run/
     build.log
     tests.log
 ```
+
+Create the run directory outside the reviewed repository, in the session's scratch or temp
+directory, and give its absolute path in the report header. A reviewer writes nothing into
+the project; the review ledger is written by the skill
+(`references/review/04-run-artifacts.md#review-ledger-schema-v1`).
 
 `manifest.json` records what was NOT exercised as explicitly as what was. An
 absent configuration is a limit on the verdict, and the verdict must carry it.
@@ -262,7 +267,7 @@ Map evidence quality onto the confidence enum in
 | Pattern recognised, not verified here | Pattern smell |
 | Preference with no measured cost | Taste note |
 
-The verifier and the team lead downgrade anything above its cap.
+Whoever merges the findings (the team lead, or the session in a skill that merges) downgrades anything above its cap.
 
 ## Anti-patterns
 

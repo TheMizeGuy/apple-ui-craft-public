@@ -33,6 +33,7 @@ After all 3 complete, merge findings:
   with no verdict row. Re-dispatch a non-conforming specialist rather than
   repairing its output by hand
 - Deduplicate (e.g., touch targets flagged by both accessibility and UI reviewer)
+- Downgrade any confidence class above what its evidence supports (`references/review/02-evidence-pipeline.md#confidence-calibration`)
 - Union the specialists' `Untested:` lines; a claim one specialist covered on a device leaves the union
 - Order by severity (CRITICAL -> HIGH -> MEDIUM -> LOW -> NIT)
 - Group by screen/file

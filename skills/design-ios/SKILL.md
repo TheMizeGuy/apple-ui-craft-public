@@ -59,7 +59,7 @@ When the request is the app icon, the architect follows its icon workflow (`refe
 - Design decision rationale
 - Animation inventory (what animates, spring params, haptic pairing)
 - Accessibility audit (built-in, not afterthought)
-- Xcode previews (default + edge case)
+- Xcode previews (one per state and hard configuration)
 
 ## Scope determination
 

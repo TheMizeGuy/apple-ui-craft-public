@@ -1,0 +1,302 @@
+[
+  {
+    "id": "micro-interactions-look-alike-switch-no-bridge",
+    "dimension": "Micro-interactions",
+    "severity": "CRITICAL",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/conformance-web-controls.swift",
+    "line": 37,
+    "title": "Hand-drawn switch with no accessibility bridge",
+    "evidence": "PillSwitch (lines 26-42) draws a switch from a Capsule and a Circle and flips it with .onTapGesture (line 40). It has no label, no value, no toggle trait and no accessibilityRepresentation, and the Push notifications Text on line 12 is a separate element, so VoiceOver, Voice Control, Switch Control and Full Keyboard Access get no operable switch; it also has no press state and no animation. The row below it uses the system Toggle. Replace it with Toggle(\"Push notifications\", isOn: $pushEnabled); if the look must differ, write a ToggleStyle. Reference: references/interaction/06-custom-controls-reorderable.md#the-apple-way"
+  },
+  {
+    "id": "error-recovery-and-state-integrity-swipe-delete-permanent",
+    "dimension": "Error recovery and state integrity",
+    "severity": "CRITICAL",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/destructive-no-confirm.swift",
+    "line": 19,
+    "title": "Swipe-to-delete is permanent, with no confirm or undo",
+    "evidence": ".onDelete (lines 12-15) removes the row and at once calls store.deletePermanently(offsets) in an unawaited Task. A full swipe is enough: there is no confirmation naming the workout and no undo, and the row is gone from the list before the store call finishes, with no way to put it back. Either make the delete undoable (soft delete plus an undo affordance) or confirm with a dialog that names the item. Reference: references/usability/02-forms-and-error-recovery.md#7-destructive-actions-confirm-or-undo-or-both"
+  },
+  {
+    "id": "error-recovery-and-state-integrity-delete-all-unconfirmed",
+    "dimension": "Error recovery and state integrity",
+    "severity": "CRITICAL",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/destructive-no-confirm.swift",
+    "line": 26,
+    "title": "Delete All destroys every workout with one tap",
+    "evidence": "The toolbar's `Button(\"Delete All\", role: .destructive)` (lines 19-22) calls workouts.removeAll() and store.deleteAll() directly: no confirmationDialog, no count, no undo. One tap on an always-visible bar button removes the whole collection for good and leaves a blank list. Confirm first with a dialog that states the count and carries a .cancel role button. Reference: references/usability/02-forms-and-error-recovery.md#7-destructive-actions-confirm-or-undo-or-both"
+  },
+  {
+    "id": "adaptive-layout-and-dynamic-type-bottom-bar-overlay",
+    "dimension": "Adaptive layout and Dynamic Type",
+    "severity": "CRITICAL",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/overlay-bottom-bar.swift",
+    "line": 20,
+    "title": "Bottom bar overlay hides the last list rows",
+    "evidence": "The Record / Filter bar is attached with `.overlay(alignment: .bottom)` (lines 12-20). An overlay does not change the List's safe area or content inset, so, inferred from source, the list scrolls underneath the bar and its final row or rows come to rest behind it at the end of the scroll, where they cannot be read or tapped. Attach the bar with .safeAreaInset(edge: .bottom), or use a system ToolbarItemGroup(placement: .bottomBar). Reference: references/usability/05-adaptive-review-method.md#5-safe-areas-are-two-rules-not-one"
+  },
+  {
+    "id": "color-system-literal-label-colour-dark-mode",
+    "dimension": "Color system",
+    "severity": "HIGH",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/conformance-web-controls.swift",
+    "line": 24,
+    "title": "Literal label colour disappears in Dark Mode",
+    "evidence": "`.foregroundStyle(Color(red: 0.11, green: 0.11, blue: 0.12))` is a fixed near-black, about #1C1C1F, with no dark variant. Resolved against the documented dark grouped-row background, secondarySystemGroupedBackground #1C1C1E, the computed contrast is 1.00:1 (derived from those two values, not measured at runtime), so the Push notifications label cannot be read in Dark Mode; in Light Mode it is fine. Remove the modifier, or use .foregroundStyle(.primary). Reference: references/design/04-color-system.md#common-mistakes"
+  },
+  {
+    "id": "layout-and-spacing-ignores-safe-area-on-controls",
+    "dimension": "Layout and spacing",
+    "severity": "HIGH",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/conformance-content-ignores-safe-area.swift",
+    "line": 73,
+    "title": "ignoresSafeArea applied to the controls layer",
+    "evidence": "`.ignoresSafeArea()` on line 66 is applied to the whole ZStack, so it covers the VStack that holds the Close and Take Photo buttons as well as CameraPreview. With only .padding() (line 64) between them and the screen edge, the Close button sits in the status bar and Dynamic Island area and the shutter sits on the home indicator (inferred from source). Move the modifier onto CameraPreview alone, so the preview bleeds and the controls keep the safe area. Reference: references/usability/05-adaptive-review-method.md#5-safe-areas-are-two-rules-not-one"
+  },
+  {
+    "id": "micro-interactions-drag-offset-in-state",
+    "dimension": "Micro-interactions",
+    "severity": "HIGH",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/conformance-gestures.swift",
+    "line": 51,
+    "title": "Live drag offset in @State, reset only in onEnded",
+    "evidence": "CallScreen keeps the live drag in `@State private var dragOffset` (line 43), writes it in .onChanged (line 54) and zeroes it only inside .onEnded (line 59). onEnded does not run when the system cancels the drag (an incoming call, Control Center, an alert or sheet presenting), so the self-view stays offset from its corner and the next drag starts with a jump. Inferred from source; system cancellation needs a device run. Hold the translation in @GestureState with a reset transaction and write only `corner` in onEnded. Reference: references/interaction/03-direct-manipulation-drag.md#returning-cleanly-gesturestate-reset-transactions"
+  },
+  {
+    "id": "density-and-economy-single-column-list-detail",
+    "dimension": "Density and economy",
+    "severity": "HIGH",
+    "confidence": "Quality defect",
+    "file": "tests/corpus/fixtures/stretched-phone-ipad.swift",
+    "line": 19,
+    "title": "List-plus-detail in one stack, detail width uncapped",
+    "evidence": "ContentView is one NavigationStack whose List pushes WorkoutDetail (lines 10-23): list-plus-detail content in a single column, with 0 NavigationSplitView and 0 size-class branches in the file. Measurement (derived, window width assumed): at a 1024pt regular-width window the detail's text column is 1024 - 2 x 16 (.padding(), line 36) = 992pt, because line 35 is .frame(maxWidth: .infinity) with no cap; that is 292pt past the 700pt reading measure the reference uses, spent on two short leading-aligned lines. Each list row (lines 13-18) is label, Spacer(), value, so a few digits sit at the far trailing edge with the whole leftover between them. Regular width is inferred, not observed: iPad, a resized window on a 27-SDK build, or a large iPhone in landscape. Use NavigationSplitView with a selection, and cap the detail to a reading measure (.frame(maxWidth: 700) then .frame(maxWidth: .infinity)). Reference: references/review/03-density-and-economy.md#the-ipad-question"
+  },
+  {
+    "id": "task-flow-and-journey-custom-back-button-kills-pop",
+    "dimension": "Task flow and journey",
+    "severity": "HIGH",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/broken-back-gesture.swift",
+    "line": 23,
+    "title": "Custom back button disables the interactive pop",
+    "evidence": "WorkoutDetail sets .navigationBarBackButtonHidden(true) (line 16) and substitutes a toolbar button that calls dismiss() (lines 18-24). Inferred from source: hiding the system back button removes the edge-swipe pop on this pushed screen, and the replacement shows Back instead of the parent's title. Remove the modifier and the custom toolbar item and keep the system back button. Reference: references/usability/01-task-flows-and-journeys.md#the-break-tests"
+  },
+  {
+    "id": "task-flow-and-journey-sheet-draft-in-state",
+    "dimension": "Task flow and journey",
+    "severity": "HIGH",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/draft-in-sheet.swift",
+    "line": 18,
+    "title": "Compose draft lives in sheet @State, dismiss unguarded",
+    "evidence": "ComposeSheet owns subject and body_ as @State (lines 11-12) and InboxView presents it with a bare .sheet (lines 45-47): no interactiveDismissDisabled, no Cancel action, no persistence on scenePhase. Inferred from source: a swipe down, or the system terminating the app in the background, discards the typed message with no warning. Own a draft object above the presentation, guard the swipe with .interactiveDismissDisabled(draft.hasUnsavedContent), and add Cancel with a discard confirmation. Reference: references/usability/01-task-flows-and-journeys.md#4-state-that-carries-forward"
+  },
+  {
+    "id": "information-architecture-and-navigation-structure-six-top-level-tabs",
+    "dimension": "Information architecture and navigation structure",
+    "severity": "HIGH",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/six-tabs.swift",
+    "line": 20,
+    "title": "Six top-level tabs; the surplus collapses into More",
+    "evidence": "TabView (lines 5-12) declares six tabItems: Today, Trends, Workouts, Awards, Sharing, Settings. An iPhone tab bar holds five, so (inferred from source, no runtime) the system gives the last slot to More, and Sharing and Settings become rows in a nested list that the bar never shows. Consolidate to five or fewer areas, for example move Settings behind a toolbar button, or move to value-based Tab with .tabViewStyle(.sidebarAdaptable). Reference: references/usability/03-navigation-and-information-architecture.md#2-depth-and-breadth"
+  },
+  {
+    "id": "information-architecture-and-navigation-structure-hamburger-drawer-top-level",
+    "dimension": "Information architecture and navigation structure",
+    "severity": "HIGH",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/conformance-hamburger-drawer.swift",
+    "line": 47,
+    "title": "Hamburger drawer is the top-level navigation",
+    "evidence": "TravelRoot hides its four areas (Today, Trips, Saved, Settings) behind a line.3.horizontal Menu button (line 40) that slides in SideMenu (lines 46-50); there is no TabView. Nothing on screen shows which areas exist, each switch costs two taps, and all four areas share one NavigationStack, so none keeps its own state. Four co-equal areas are a tab bar: TabView with Tab values, plus .tabViewStyle(.sidebarAdaptable) for wide windows. The drawer's Reduce Motion gating, modal trait and escape action are sound; the structure is the defect. Reference: references/usability/03-navigation-and-information-architecture.md#1-navigation-models"
+  },
+  {
+    "id": "error-recovery-and-state-integrity-number-pads-no-dismissal",
+    "dimension": "Error recovery and state integrity",
+    "severity": "HIGH",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/numberpad-trap.swift",
+    "line": 20,
+    "title": "Number and decimal pads have no way to dismiss",
+    "evidence": "Card number uses .keyboardType(.numberPad) (line 12) and Amount uses .decimalPad (line 14). Neither pad has a return key, and the form has no keyboard-toolbar Done, no @FocusState, no .scrollDismissesKeyboard and no tap-to-dismiss. Inferred from source: once either field is focused the keyboard stays up over the lower rows, including Pay on line 16. Add ToolbarItemGroup(placement: .keyboard) with a Done button that clears a @FocusState, or .scrollDismissesKeyboard(.interactively). Reference: references/usability/02-forms-and-error-recovery.md#5-input-types-keyboards-and-autofill"
+  },
+  {
+    "id": "error-recovery-and-state-integrity-empty-and-zero-results-blank",
+    "dimension": "Error recovery and state integrity",
+    "severity": "HIGH",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/missing-empty-state.swift",
+    "line": 23,
+    "title": "Empty and zero-results both render a blank list",
+    "evidence": "The body is `List(visible)` with no other branch (lines 15-17). With no workouts, and with a search that matches nothing, the screen is the same blank list under the title: no ContentUnavailableView, no action to record a first workout, and no ContentUnavailableView.search(text:) for the query. Two states with two different recoveries are both dead ends. Branch on workouts.isEmpty (an empty state with a Record action) and on visible.isEmpty (the search state). Reference: references/usability/04-states-feedback-and-affordances.md#1-the-complete-state-set"
+  },
+  {
+    "id": "error-recovery-and-state-integrity-send-dismisses-before-result",
+    "dimension": "Error recovery and state integrity",
+    "severity": "HIGH",
+    "confidence": "Quality defect",
+    "file": "tests/corpus/fixtures/draft-in-sheet.swift",
+    "line": 38,
+    "title": "Send dismisses before the request finishes",
+    "evidence": "send() starts `Task { await api.send(subject: subject, body: body_) }` and calls dismiss() on the next line (lines 30-33), and Send is enabled on an empty draft (line 24). Provable from source: there is no in-flight state, no guard against a second tap, no confirmation that the message went, and the only copy of the text is released with the sheet. Inferred: if the request fails, the message is lost and nobody is told. Await the result behind an isSending guard with progress on the button, dismiss only on success, and keep the draft with a retry on failure. Reference: references/usability/02-forms-and-error-recovery.md#10-submission-state"
+  },
+  {
+    "id": "adaptive-layout-and-dynamic-type-viewthatfits-no-fitting-candidate",
+    "dimension": "Adaptive layout and Dynamic Type",
+    "severity": "HIGH",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/viewthatfits-no-fit.swift",
+    "line": 25,
+    "title": "ViewThatFits fallback is the same horizontal row",
+    "evidence": "Both ViewThatFits candidates (lines 11-16 and 17-22) are the same HStack of icon, label, Spacer, value; only the spacing differs, 16 against 8. Four children make three gaps, so the fallback's ideal width is 3 x (16 - 8) = 24pt narrower and nothing ever stacks. Inferred from source: once label plus value overflow the row by more than 24pt (a long label, accessibility type sizes, a 320pt window) no candidate fits and the system renders the last one anyway, compressed or truncated. Make the last candidate the one that always fits, a VStack(alignment: .leading) with the label above the value. Reference: references/usability/05-adaptive-review-method.md#1-classify-the-sizing-strategy-first"
+  },
+  {
+    "id": "adaptive-layout-and-dynamic-type-fixed-width-name-label",
+    "dimension": "Adaptive layout and Dynamic Type",
+    "severity": "HIGH",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/fixed-frame-row.swift",
+    "line": 22,
+    "title": "Workout name pinned to a fixed 120pt frame",
+    "evidence": "`Text(workout.name).frame(width: 120, alignment: .leading)` sits in an HStack with a 24pt icon frame (line 12), a Spacer and the value, inside .padding() (line 19). Derived from the file's literals: 120 + 24 + 2 x 16 = 176pt is committed before HStack spacing and list insets, so a 320pt window leaves under 144pt for the calories, and the name gets 120pt at every type size. Inferred from source: at AX5, where body text is roughly 3.1x its default size, 120pt holds only a few characters per line, so names break mid-word or truncate, and at default size a long name wraps beside empty space. Drop the fixed width and restack with AnyLayout on dynamicTypeSize.isAccessibilitySize, giving the value layoutPriority(1). Reference: references/usability/05-adaptive-review-method.md#4-dynamic-type-is-the-platforms-zoom"
+  },
+  {
+    "id": "liquid-glass-hand-rolled-material-bar",
+    "dimension": "Liquid Glass",
+    "severity": "MEDIUM",
+    "confidence": "Pattern smell",
+    "file": "tests/corpus/fixtures/overlay-bottom-bar.swift",
+    "line": 27,
+    "title": "Hand-rolled Material bar instead of a system toolbar",
+    "evidence": "The bar is an HStack with `.background(.regularMaterial)` carrying two plain Buttons. The snippet declares no deployment target, so this is a smell: on iOS 26 and later system bars are Liquid Glass, and a build with the iOS 27 SDK has no opt-out, so a full-width Material slab reads as dated beside them and takes no part in glass adaptation. ToolbarItemGroup(placement: .bottomBar) gives the glass bar for free; a custom bar would use .buttonStyle(.glass). Availability: iOS 26.0+. Reference: references/design/02-liquid-glass.md#migration-from-backgroundultrathinmaterial-etc"
+  },
+  {
+    "id": "sf-symbols-second-icon-set",
+    "dimension": "SF Symbols",
+    "severity": "MEDIUM",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/conformance-icon-drift.swift",
+    "line": 40,
+    "title": "Second icon set beside SF Symbols",
+    "evidence": "Like and Comments use bundled template images, `Image(isLiked ? \"ri-heart-fill\" : \"ri-heart-line\")` (line 34) and `Image(\"ri-chat-3-line\")` (line 42), drawn with .renderingMode(.template).resizable(), in the same bottom bar as ShareLink's system symbol. These glyphs do not follow the bar's symbol weight, Bold Text, rendering modes or symbol effects, so three neighbours drift in weight and baseline and the like toggle cannot use .contentTransition(.symbolEffect(.replace)). SF Symbols covers both concepts: heart / heart.fill and bubble.left. The @ScaledMetric sizing and the accessibility labels are right and should stay. Reference: references/design/05-sf-symbols.md#common-mistakes"
+  },
+  {
+    "id": "sf-symbols-back-chevron-not-directional",
+    "dimension": "SF Symbols",
+    "severity": "MEDIUM",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/broken-back-gesture.swift",
+    "line": 29,
+    "title": "Back chevron uses chevron.left",
+    "evidence": "The custom back button's label is `Label(\"Back\", systemImage: \"chevron.left\")`. chevron.left is an absolute direction and does not mirror, so in right-to-left languages the arrow points away from where Back goes. Use chevron.backward, or drop the custom button so the system draws the chevron. Reference: references/design/05-sf-symbols.md#localization"
+  },
+  {
+    "id": "navigation-patterns-read-only-sheet-dismiss-disabled",
+    "dimension": "Navigation patterns",
+    "severity": "MEDIUM",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/conformance-gestures.swift",
+    "line": 156,
+    "title": "Read-only What's New sheet disables swipe-to-dismiss",
+    "evidence": "WhatsNewSheet ends with `.interactiveDismissDisabled()`, which with no argument is always true, although the sheet shows only release-note text: no field, no draft, nothing to lose. Swipe-down and tap-outside are dead and the Done button on line 144 is the only way out. Remove the modifier, or bind it to real unsaved state. Reference: references/patterns/05-modality-sheets.md#drag-to-dismiss-and-interactivedismissdisabled-ethics"
+  },
+  {
+    "id": "micro-interactions-menu-chrome-on-content-label",
+    "dimension": "Micro-interactions",
+    "severity": "MEDIUM",
+    "confidence": "Quality defect",
+    "file": "tests/corpus/fixtures/conformance-web-controls.swift",
+    "line": 60,
+    "title": "Menu chrome wraps the Digest day row",
+    "evidence": "DigestDayRow's Menu (lines 49-61) uses a full-width two-line text block as its label and stays on the automatic menu style. Inferred from source: on iOS 26 and later the system draws its tinted menu capsule around that label, so the row reads as one oversized accent-coloured button and its text takes the tint. Add .menuStyle(.button) and .buttonStyle(.plain) on the Menu itself, plus .contentShape(.rect) on the label. Reference: references/interaction/06-custom-controls-reorderable.md#the-apple-way"
+  },
+  {
+    "id": "task-flow-and-journey-search-case-sensitive",
+    "dimension": "Task flow and journey",
+    "severity": "MEDIUM",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/missing-empty-state.swift",
+    "line": 19,
+    "title": "Search filter is case-sensitive",
+    "evidence": "`workouts.filter { $0.name.contains(searchText) }` is an exact substring test, sensitive to case and diacritics, so typing run does not find Morning Run and the user lands on the blank zero-results screen. Use localizedStandardContains(_:). Reference: references/usability/01-task-flows-and-journeys.md#9-search-and-filter"
+  },
+  {
+    "id": "information-architecture-and-navigation-structure-trends-root-untitled",
+    "dimension": "Information architecture and navigation structure",
+    "severity": "MEDIUM",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/six-tabs.swift",
+    "line": 28,
+    "title": "Trends tab root has no navigation title",
+    "evidence": "TrendsView wraps `List { Text(\"This week\") }` in a NavigationStack and sets no .navigationTitle, while the five sibling roots on lines 25-29 each set one. The screen never states where the user is, and any screen pushed from it gets a back button that reads Back. Add .navigationTitle(\"Trends\") so it matches the tab label. Reference: references/usability/03-navigation-and-information-architecture.md#3-wayfinding-knowing-where-you-are"
+  },
+  {
+    "id": "error-recovery-and-state-integrity-payment-fields-no-content-type",
+    "dimension": "Error recovery and state integrity",
+    "severity": "MEDIUM",
+    "confidence": "Hard defect",
+    "file": "tests/corpus/fixtures/numberpad-trap.swift",
+    "line": 18,
+    "title": "Payment fields carry no textContentType",
+    "evidence": "Name on card (line 10) and Card number (line 11) set no .textContentType, so AutoFill cannot offer the saved name or a saved card and the full card number is typed by hand. Add .textContentType(.name) and .textContentType(.creditCardNumber). Reference: references/usability/02-forms-and-error-recovery.md#5-input-types-keyboards-and-autofill"
+  },
+  {
+    "id": "error-recovery-and-state-integrity-pay-no-submission-state",
+    "dimension": "Error recovery and state integrity",
+    "severity": "MEDIUM",
+    "confidence": "Pattern smell",
+    "file": "tests/corpus/fixtures/numberpad-trap.swift",
+    "line": 24,
+    "title": "Pay has no validation, in-flight or outcome state",
+    "evidence": "PaymentForm declares three String fields and nothing else: no @FocusState, no error value, no in-flight flag, and `Button(\"Pay\") { submit() }` is never disabled. submit() is an elided stub, so this is a smell rather than a proven defect: as declared, the view cannot show a field error, move focus to the first failure, block a second tap while a charge is in flight, or confirm the payment. Reference: references/usability/02-forms-and-error-recovery.md#10-submission-state"
+  },
+  {
+    "id": "error-recovery-and-state-integrity-no-loading-or-error-state",
+    "dimension": "Error recovery and state integrity",
+    "severity": "MEDIUM",
+    "confidence": "Quality defect",
+    "file": "tests/corpus/fixtures/missing-empty-state.swift",
+    "line": 28,
+    "title": "No loading or error state around the load",
+    "evidence": "`.task { workouts = await store.load() }` assigns into a plain array, so the view has one state. Provable from source: until load() returns the list is blank, with no skeleton or progress, and cannot be told apart from empty. Inferred: load() returns [Workout] and cannot report failure, so an offline or failed load also lands as a blank list with no cause and no retry (there is no .refreshable either). Model a load state (loading, loaded, failed), render each, and give the failed state a Try Again action. Reference: references/patterns/04-loading-empty-error.md#the-load-state-model"
+  },
+  {
+    "id": "adaptive-layout-and-dynamic-type-metric-row-fixed-icon-frame",
+    "dimension": "Adaptive layout and Dynamic Type",
+    "severity": "MEDIUM",
+    "confidence": "Quality defect",
+    "file": "tests/corpus/fixtures/viewthatfits-no-fit.swift",
+    "line": 20,
+    "title": "Icon slot fixed at 32pt beside scaling text",
+    "evidence": "`Image(systemName: \"chart.bar.fill\").frame(width: 32, height: 32)` (lines 12 and 18) pins the icon slot to a literal 32pt while the symbol and both Texts scale with Dynamic Type. Inferred from source: at accessibility sizes the glyph outgrows the 32pt slot and, because a frame does not clip, runs into the label beside it. Size the slot with @ScaledMetric(relativeTo: .body). Reference: references/usability/05-adaptive-review-method.md#4-dynamic-type-is-the-platforms-zoom"
+  },
+  {
+    "id": "adaptive-layout-and-dynamic-type-workout-row-fixed-icon-frame",
+    "dimension": "Adaptive layout and Dynamic Type",
+    "severity": "MEDIUM",
+    "confidence": "Quality defect",
+    "file": "tests/corpus/fixtures/fixed-frame-row.swift",
+    "line": 20,
+    "title": "Icon slot fixed at 24pt beside scaling text",
+    "evidence": "`Image(systemName: \"flame.fill\").frame(width: 24, height: 24)` (lines 11-12) pins the icon slot to a literal 24pt while the symbol scales with Dynamic Type. Inferred from source: at accessibility sizes the glyph outgrows the slot and, because a frame does not clip, runs into the name beside it. Size it with @ScaledMetric(relativeTo: .body). Reference: references/usability/05-adaptive-review-method.md#4-dynamic-type-is-the-platforms-zoom"
+  },
+  {
+    "id": "layout-and-spacing-manual-padding-in-list-row",
+    "dimension": "Layout and spacing",
+    "severity": "LOW",
+    "confidence": "Quality defect",
+    "file": "tests/corpus/fixtures/fixed-frame-row.swift",
+    "line": 27,
+    "title": "Manual .padding() on a List row",
+    "evidence": "WorkoutRow applies `.padding()` (16pt on every edge) and is used as a List row on line 27, so the padding stacks on the system row insets: the row's content starts 16pt inside the list's own leading margin, out of line with the navigation title and standard rows, and every row is 2 x 16 = 32pt taller. Drop the padding, or set .listRowInsets(_:) if the row needs different margins. Reference: references/design/06-layout-spacing.md#common-mistakes"
+  }
+]

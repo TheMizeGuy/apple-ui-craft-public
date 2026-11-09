@@ -91,7 +91,9 @@ program:
    instructing it to emit its findings as a JSON array in the canonical shape
    from `references/review/01-finding-format.md` -- one object per finding with
    `id`, `dimension`, `severity`, `confidence`, `file`, `line`, `title`,
-   `evidence`, and optionally `ruleRef`.
+   `evidence`, `reference` (the `references/<topic>/<file>.md#<section>` that
+   grounds the finding, the format's `Reference:` line), and optionally
+   `ruleRef`.
 2. Save that array and score it.
 
 ```bash
@@ -106,12 +108,12 @@ malformed input.
 The scorer pairs each finding with at most one label, in three passes over a
 fixture, each pass running for every label before the next starts: by
 `ruleRef`; then by the label's `owner` section cited in the finding (its
-`ruleRef` or any free-text field) with the finding within eight lines of the
-labelled line, nearest line first, so two labels that share an owner section
-each get the finding on their own construct; then by dimension with a title
-overlap of at least 0.34. A blind reviewer writes its own titles and cites
-reference sections rather than corpus ruleRefs, so the second pass is the one
-that carries a blind run.
+`ruleRef`, its `reference` or any free-text field) with the finding within eight
+lines of the labelled line, nearest line first, so two labels that share an
+owner section each get the finding on their own construct; then by dimension
+with a title overlap of at least 0.34. A blind reviewer writes its own titles
+and cites reference sections rather than corpus ruleRefs, so the second pass is
+the one that carries a blind run.
 
 `tests/harness/examples/sample-findings.json` is a by-the-book run: every label,
 recall 1.000, precision 1.000, both clean controls at zero. It is what a correct
@@ -145,8 +147,9 @@ a finding that repeats a ruleRef anywhere in its text.
    > type names repeat across files and do not share a module. Emit your
    > findings as one JSON array in the canonical shape from
    > `references/review/01-finding-format.md`: one object per finding with `id`,
-   > `dimension`, `severity`, `confidence`, `file`, `line`, `title` and
-   > `evidence`.
+   > `dimension`, `severity`, `confidence`, `file`, `line`, `title`, `evidence`
+   > and `reference`, the `references/<topic>/<file>.md#<section>` that grounds
+   > the finding (the format's `Reference:` line).
 
 3. Unmap and score. `unmap` rewrites each `file` and `line` to the corpus
    fixture:
@@ -276,6 +279,137 @@ empty state in the stretched-phone fixture, and a send that dismisses before
 its result. The menu-chrome plant was filed on its labelled line with the
 prescribed fix, and both corrected clean controls read clean, which is what the
 corrections were for.
+
+### Run 3, 2026-11-09 (17 fixtures, 24 labels, blind)
+
+`tests/corpus/blind-2026-11-09-run3.json` is the findings array, mapped back to
+the fixtures, of one `apple-ui-reviewer` dispatch (model class fable, Source
+mode, read from source with no build) over a fresh blind copy of all 17
+fixtures. Runs 3, 4 and 5 were dispatched together: each as the plugin's
+`apple-ui-reviewer` agent type, in parallel from one session, with the runbook
+prompt of the day plus one sentence asking for the JSON array as the final
+message and one saying no build was available. The plugin was at 0.7.0, and the
+reviewer, the references, the fixtures and the scorer were unchanged since run
+2, so all three runs are blind.
+
+| Number | Value |
+|---|---|
+| Labels | 24 |
+| Findings emitted | 33 |
+| Matched, current scorer | 18 (recall 0.750, precision 0.545) |
+| Incidental findings on `adaptive-clean-control.swift` | 0 (tolerance 1) |
+| Incidental findings on `conformance-clean-control.swift` | 0 (tolerance 1) |
+
+Run 3's low numbers are a pairing failure. The runbook prompt named eight keys
+and none of them carried the reference citation, although
+`references/review/01-finding-format.md` puts a `Reference:` line on every
+finding. This run put no `references/...` citation in any of its 33 findings, so
+the owner-section pass had nothing to pair on and only the title pass paired.
+By a reading of its findings it filed a finding on each of the 24 labelled
+constructs: five of its six misses are findings on the labelled construct that
+the title pass could not pair, and the sixth, `missing-empty-state`'s empty
+state, is covered inside the finding that paired with that fixture's other
+label.
+
+### Run 4, 2026-11-09 (17 fixtures, 24 labels, blind)
+
+`tests/corpus/blind-2026-11-09-run4.json` is the findings array, mapped back to
+the fixtures, of the second dispatch of the set described under run 3 (model
+class fable, Source mode, no build).
+
+| Number | Value |
+|---|---|
+| Labels | 24 |
+| Findings emitted | 30 |
+| Matched, current scorer | 22 (recall 0.917, precision 0.733) |
+| Incidental findings on `adaptive-clean-control.swift` | 0 (tolerance 1) |
+| Incidental findings on `conformance-clean-control.swift` | 0 (tolerance 1) |
+
+This run appended `Reference: references/...#slug` inside `evidence` on every
+finding, so the owner-section pass carried it. It missed one label outright:
+`fixed-frame-row`'s `density/leftover-sizing`. Its other miss is
+`missing-empty-state`'s second label, covered by one finding together with the
+first, as in run 2.
+
+### Run 5, 2026-11-09 (17 fixtures, 24 labels, blind)
+
+`tests/corpus/blind-2026-11-09-run5.json` is the findings array, mapped back to
+the fixtures, of the third dispatch of the set described under run 3 (model
+class opus, Source mode, no build).
+
+| Number | Value |
+|---|---|
+| Labels | 24 |
+| Findings emitted | 31 |
+| Matched, current scorer | 23 (recall 0.958, precision 0.742) |
+| Incidental findings on `adaptive-clean-control.swift` | 0 (tolerance 1) |
+| Incidental findings on `conformance-clean-control.swift` | 0 (tolerance 1) |
+
+This run also appended the reference citation inside `evidence` on every
+finding. It covered all 24 labelled constructs, one of them only inside another
+finding: `viewthatfits-no-fit`'s `adaptive/no-scaled-metric`, the fixed 32pt
+icon, is named inside the ViewThatFits finding, where both fable-class runs
+filed it separately.
+
+Read together, runs 3 to 5 say:
+
+- No run filed a finding on either clean control.
+- The precision loss in all three is findings on defects the fixtures carry
+  without a label. Run 2's record lists five of them (row padding over list
+  insets, a duplicated large title, a case-sensitive search filter, the
+  stretched-phone fixture's missing empty state, a send that dismisses before
+  its result), and each run filed three to five of those again; the rest are
+  others of the same kind, among them a back chevron that does not mirror in
+  right-to-left layouts, which all three filed. In run 3, five more unpaired
+  findings are its own detections of labelled defects that did not pair.
+- The difference between the two model classes (one label, run 4 against run
+  5) is smaller than the difference between the two fable-class runs (four
+  labels, run 3 against run 4, from the pairing failure).
+- Two caveats on blindness. The three reviewers shared one scratch folder for
+  their own working files, and run 3's reviewer saw run 4's draft after it had
+  written its own findings; a comparison of its output before and after shows
+  no finding, line, dimension, severity or title changed. Runs 3 and 4 each
+  consulted the session's advisor model twice; run 5's advisor call failed.
+- The scorer change that followed (below) leaves these numbers as they are:
+  none of the three arrays has a `reference` field.
+
+What changed after these runs: the runbook prompt in step 2 asks for a
+`reference` key, the `references/<topic>/<file>.md#<section>` the format's
+`Reference:` line carries, and the owner-section pass reads that field. The
+reviewer, the labels and the fixtures did not change. The next run measures
+that state.
+
+### Run 6, 2026-11-09 (17 fixtures, 24 labels, blind)
+
+`tests/corpus/blind-2026-11-09-run6.json` is the findings array, mapped back to
+the fixtures, of one dispatch of the plugin's `apple-ui-reviewer` agent type
+from a session that loaded the 0.7.1 tree, alone, with the step 2 prompt as it
+stands (nine keys, `reference` among them) plus the same two sentences as runs 3
+to 5 (model class fable, Source mode, no build).
+
+| Number | Value |
+|---|---|
+| Labels | 24 |
+| Findings emitted | 26 |
+| Matched, current scorer | 22 (recall 0.917, precision 0.846) |
+| Incidental findings on `adaptive-clean-control.swift` | 0 (tolerance 1) |
+| Incidental findings on `conformance-clean-control.swift` | 0 (tolerance 1) |
+
+It is the first recorded run the scorer passes on both thresholds. All 26
+findings carry a `reference` that starts at `references/`, and the owner-section
+pass paired 19 of the 22 matches; title overlap paired the other three. The two
+misses are `fixed-frame-row`'s `adaptive/fixed-frame`, on a fixture where the
+run filed two findings that paired with no label, and `viewthatfits-no-fit`'s
+`adaptive/no-scaled-metric`, the label run 5 and both runs of 2026-10-26 also
+left unpaired.
+
+What changed since run 5: the `reference` key in the prompt and the scorer's
+reading of it (above), and the 0.7.1 text of the reviewer and the references it
+reads (its API-currency paragraph, two tool-wording lines, three rows of
+`review/01` and the sequence row of `review/02`). No dimension row, label or
+fixture changed, and none of those edits was made against a miss on these
+fixtures, so the run is recorded as blind. One run does not separate the higher
+precision from run-to-run variation.
 
 ## Changing the corpus
 

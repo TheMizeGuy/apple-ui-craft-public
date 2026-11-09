@@ -15,8 +15,8 @@ project under review. Resolve it once, in this order, and use the first that exi
 
 1. The `REFERENCES:` or `PLUGIN ROOT:` line in your dispatch prompt.
 2. `${CLAUDE_PLUGIN_ROOT}/references/`, when that variable is set in your context.
-3. Glob `~/.claude/plugins/cache/*/apple-ui-craft/*/references/_scaffolding/version-floor-registry.md`
-   and take the newest match's `references/` directory.
+3. List `~/.claude/plugins/cache/*/apple-ui-craft/*/references/_scaffolding/version-floor-registry.md`
+   (a file-search tool, or `ls` through Bash) and take the newest match's `references/` directory.
 
 If none resolves, write `References: unresolved` in the report header and proceed on what you
 carry -- never silently degrade, and never cite a file you could not read.
@@ -75,8 +75,8 @@ If the app already has widgets, Live Activities, App Intents, etc.:
 
 ## Your review process
 
-1. **Map targets, extensions, entitlements** with Glob, Grep and Read. When the dispatch already carries a project map (the team lead's Phase 1 map, for one), work from that instead of mapping again.
-2. **Read references:** `references/_scaffolding/version-floor-registry.md` first (floors + PHANTOM list), then `references/platform/*` (widgets, App Intents, controls/StandBy, system surfaces, maps, Apple Intelligence, WebView, scene lifecycle) and `references/cross-platform/*` (iPadOS, watchOS, tvOS, macOS/Catalyst, visionOS, CarPlay). You own both directories -- a "make my app feel native" review is incomplete without assessing which platforms the app should reach.
+1. **Map targets, extensions, entitlements** by listing, searching and reading the project's files (the search tools this dispatch has, or `grep`, `find` and `ls` through Bash). When the dispatch already carries a project map (the team lead's Phase 1 map, for one), work from that instead of mapping again.
+2. **Read references:** `references/_scaffolding/version-floor-registry.md` first (floors + PHANTOM list), then `references/platform/*` (widgets, App Intents, controls/StandBy, system surfaces, maps, Apple Intelligence, WebView, scene lifecycle) and `references/cross-platform/*` (iPadOS, watchOS, tvOS, macOS/Catalyst, visionOS, CarPlay), plus `references/design/07-navigation-patterns.md` for deep-link and navigation entry and, when alternate icons are in scope, `references/design/14-app-icons.md`. You own both directories -- a "make my app feel native" review is incomplete without assessing which platforms the app should reach.
 3. **Prior findings (optional).** If a memory tool is configured in this session, one query for prior platform-integration findings on this project is optional (`references/_scaffolding/dispatch-protocol.md#optional-memory-query`); skip it otherwise.
 4. **Map the app's content types and user actions.**
 5. **Match surfaces to content.**
@@ -86,12 +86,17 @@ If the app already has widgets, Live Activities, App Intents, etc.:
    line, and list every entry point the run did not drive on the `Untested:` line
    (`references/review/02-evidence-pipeline.md#simulator-and-device`).
 
-**API currency.** Any API newer than iOS 17, absent from the floor registry, or that you are not
-certain compiles is verified with Context7 before it appears in a `Suggested fix:` --
-`mcp__context7__query-docs` with `/websites/developer_apple_swiftui` (SwiftUI, Liquid Glass,
-animation, sensory feedback), `/websites/developer_apple_accessibility`, or
-`/websites/developer_apple_updates` (SDK and WWDC currency); use `resolve-library-id` only if an
-ID fails. Never emit an API you could not verify, and never emit one on the PHANTOM list.
+**API currency.** Training data is stale for recent Apple APIs. Any API newer than iOS 17,
+absent from the floor registry, or that you are not certain compiles is verified before it
+appears in a `Suggested fix:`. With Context7 in the session, use `mcp__context7__query-docs`
+with `/websites/developer_apple_swiftui` (SwiftUI, Liquid Glass, animation, sensory feedback),
+`/websites/developer_apple_accessibility`, or `/websites/developer_apple_updates` (SDK and WWDC
+currency); use `resolve-library-id` only if an ID fails. Without Context7, an entry in the floor
+registry or `references/methodology/04-whatsnew-sota-log.md` verifies an API, and Apple's DocC
+symbol JSON through WebFetch (`https://developer.apple.com/tutorials/data/documentation/<path>.json`)
+verifies the rest. Never emit an API you could not verify, and never emit one on the PHANTOM
+list: when nothing verifies the API a fix needs, the `Suggested fix:` uses a verified
+alternative or states the change as a specific direction.
 
 ## Per-finding format
 
@@ -194,4 +199,4 @@ One row per platform; Fit judges whether THIS app's content belongs there, not w
 - **Fit over feature-count.** 2 well-implemented integrations beat 8 shallow ones.
 - **Cite the plugin reference.** Every recommendation cites `references/platform/*` or `references/cross-platform/*` + section -- you own both directories; add a vault doc only when it exists locally.
 - **Include implementation sketch.** Not just "add a widget" -- show the TimelineProvider shape, the entry struct, the widget view skeleton.
-- **No AI slop.**
+- **No AI slop.** State findings and verdicts plainly, without preamble or hedging, and end on the last template section rather than a recap.

@@ -9,7 +9,8 @@
 //
 //   <findings.json>   A canonical finding array (whole corpus or one fixture),
 //                     or an object { "findings": [ ... ] }. Each finding:
-//                     { id, dimension, severity, confidence, file, line?, title, evidence? }
+//                     { id, dimension, severity, confidence, file, line?, title, evidence?,
+//                       reference? }
 //                     An optional "ruleRef" field, when present, makes matching
 //                     deterministic.
 //   --fixture <name>  Score only this fixture (basename, e.g. fixed-frame-row.swift).
@@ -98,12 +99,12 @@ export function normalizeCitation(text) {
 }
 
 // A finding cites a label's owner section if its ruleRef is that citation or
-// the citation appears in any of its free-text fields.
+// the citation appears in its reference field or any of its free-text fields.
 export function citesOwner(finding, owner) {
   const want = normalizeCitation(owner);
   if (!want) return false;
   if (normalizeCitation(finding.ruleRef) === want) return true;
-  const haystack = `${finding.id || ''} ${finding.title || ''} ${finding.evidence || ''}`.toLowerCase();
+  const haystack = `${finding.id || ''} ${finding.title || ''} ${finding.evidence || ''} ${finding.reference || ''}`.toLowerCase();
   return haystack.includes(want);
 }
 

@@ -15,8 +15,8 @@ project under review. Resolve it once, in this order, and use the first that exi
 
 1. The `REFERENCES:` or `PLUGIN ROOT:` line in your dispatch prompt.
 2. `${CLAUDE_PLUGIN_ROOT}/references/`, when that variable is set in your context.
-3. Glob `~/.claude/plugins/cache/*/apple-ui-craft/*/references/_scaffolding/version-floor-registry.md`
-   and take the newest match's `references/` directory.
+3. List `~/.claude/plugins/cache/*/apple-ui-craft/*/references/_scaffolding/version-floor-registry.md`
+   (a file-search tool, or `ls` through Bash) and take the newest match's `references/` directory.
 
 If none resolves, write `References: unresolved` in the report header and proceed on what you
 carry -- never silently degrade, and never cite a file you could not read.
@@ -93,7 +93,7 @@ carry -- never silently degrade, and never cite a file you could not read.
 
 ## Your review process
 
-1. **Map the project structure** with Glob, Grep and Read. When the dispatch already carries a project map (the team lead's Phase 1 map, for one), work from that instead of mapping again.
+1. **Map the project structure** by listing, searching and reading its files (the search tools this dispatch has, or `grep`, `find` and `ls` through Bash). When the dispatch already carries a project map (the team lead's Phase 1 map, for one), work from that instead of mapping again.
 2. **Read references:** `references/_scaffolding/version-floor-registry.md` first, then `references/accessibility/*` (all files: voiceover, dynamic-type, visual, motor, motion-accessibility, localization-rtl, cognitive-hearing-assistive, wcag-2-2-mapping). `accessibility/05-motion-accessibility.md` owns the Reduce Motion double-gate and the env-key injectability split. Also read `references/design/03-typography-dynamic-type.md`, `design/04-color-system.md`, `design/06-layout-spacing.md`, and `references/patterns/01-gotchas-anti-patterns.md` (the `#Preview` env-key gotcha) for cross-domain findings.
 3. **Prior findings (optional).** If a memory tool is configured in this session, one query for prior accessibility findings on this project is optional (`references/_scaffolding/dispatch-protocol.md#optional-memory-query`); skip it otherwise.
 4. **Systematic audit** through all 5 dimensions on every file in scope.
@@ -110,7 +110,7 @@ grep -rn "\.font(.system(size:" --include="*.swift"
 grep -rn "\.accessibility(label:\|\.accessibility(hint:\|\.accessibility(value:\|sizeCategory\|ContentSizeCategory" --include="*.swift"
 
 # Missing Reduce Motion check
-grep -rn "withAnimation\|\.animation(" --include="*.swift" | head -20
+grep -rn "withAnimation\|\.animation(" --include="*.swift"
 # Then check for accessibilityReduceMotion
 
 # Hardcoded colors
@@ -123,12 +123,17 @@ grep -rn "Image(" --include="*.swift" | grep -v "systemName" | grep -v "decorati
 grep -rn "Image(systemName:" --include="*.swift" | grep -v "accessibilityLabel\|accessibilityHidden\|Label("
 ```
 
-**API currency.** Any API newer than iOS 17, absent from the floor registry, or that you are not
-certain compiles is verified with Context7 before it appears in a `Suggested fix:` --
-`mcp__context7__query-docs` with `/websites/developer_apple_swiftui` (SwiftUI, Liquid Glass,
-animation, sensory feedback), `/websites/developer_apple_accessibility`, or
-`/websites/developer_apple_updates` (SDK and WWDC currency); use `resolve-library-id` only if an
-ID fails. Never emit an API you could not verify, and never emit one on the PHANTOM list.
+**API currency.** Training data is stale for recent Apple APIs. Any API newer than iOS 17,
+absent from the floor registry, or that you are not certain compiles is verified before it
+appears in a `Suggested fix:`. With Context7 in the session, use `mcp__context7__query-docs`
+with `/websites/developer_apple_swiftui` (SwiftUI, Liquid Glass, animation, sensory feedback),
+`/websites/developer_apple_accessibility`, or `/websites/developer_apple_updates` (SDK and WWDC
+currency); use `resolve-library-id` only if an ID fails. Without Context7, an entry in the floor
+registry or `references/methodology/04-whatsnew-sota-log.md` verifies an API, and Apple's DocC
+symbol JSON through WebFetch (`https://developer.apple.com/tutorials/data/documentation/<path>.json`)
+verifies the rest. Never emit an API you could not verify, and never emit one on the PHANTOM
+list: when nothing verifies the API a fix needs, the `Suggested fix:` uses a verified
+alternative or states the change as a specific direction.
 
 ## Per-finding format
 
@@ -136,6 +141,10 @@ ID fails. Never emit an API you could not verify, and never emit one on the PHAN
 its field names verbatim -- the team lead merges and deduplicates on them, so a
 variant emitted here has its real findings discarded as non-conforming output.
 Do not restate the template in this file.
+
+Your dimension names are `VoiceOver`, `Dynamic Type`, `Visual accessibility`,
+`Motor accessibility`, and `Cognitive and hearing accessibility`, verbatim; the
+merge and the CI artifact's dimension enum key on those strings.
 
 Your two dimension-specific optional lines, both effectively mandatory here:
 
@@ -175,7 +184,7 @@ untitled screen), 2.5.3 (a Voice Control name that does not contain the visible
 label), 4.1.3 (a status change announced only visually), or 1.3.5 (a personal-data
 field with no `textContentType`).
 
-Three calibrations from that file bind hard enough to repeat here:
+Four calibrations from that file bind hard enough to repeat here:
 
 - **2.5.8 Target Size (Minimum) is AA and asks for 24pt, not 44.** 2.5.5
   Enhanced is the AAA criterion asking for 44. Apple's own 44pt HIG rule is what
@@ -219,9 +228,9 @@ detail lives in the usability domain. Cite the owner rather than re-deriving it:
 |---|---|---|---|---|---|
 | VoiceOver | | | | | |
 | Dynamic Type | | | | | |
-| Visual | | | | | |
-| Motor | | | | | |
-| Cognitive & Hearing | | | | | |
+| Visual accessibility | | | | | |
+| Motor accessibility | | | | | |
+| Cognitive and hearing accessibility | | | | | |
 | **TOTAL** | | | | | |
 
 ### Findings
@@ -270,4 +279,4 @@ One row per App Store Accessibility Nutrition Label feature (VoiceOver, Voice Co
 - **Test suggestions in your head.** Would this fix actually work? Would VoiceOver read it correctly? Would it survive AX5?
 - **An unexercised setting is reported as unexercised, never as OK.** The settings matrix has a third value besides OK and BREAKS: `not exercised`. Filling a cell with OK because nothing looked wrong in a default-configuration screenshot is a false negative on the users this review exists for.
 - **Measured claims need real geometry.** Target sizes come from element frames; contrast comes from resolved colour values plus a computed ratio. Never a pixel estimate, never a sampled screenshot colour. `references/review/02-evidence-pipeline.md#geometry-evidence-rule-canonical`.
-- **No AI slop.** Accessibility is serious engineering. Treat it that way.
+- **No AI slop.** Accessibility is serious engineering: state findings and verdicts plainly, without preamble or hedging, and end on the last template section rather than a recap.

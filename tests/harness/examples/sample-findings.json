@@ -8,7 +8,8 @@
     "line": 19,
     "title": "Fixed 120pt title frame truncates at accessibility sizes",
     "ruleRef": "adaptive/fixed-frame",
-    "evidence": "Derived: 120pt title + 24pt icon + 32pt padding + 12pt spacing leaves 132pt of a 320pt window for a value measuring 214pt at AX5."
+    "evidence": "Derived: 120pt title + 24pt icon + 32pt padding + 12pt spacing leaves 132pt of a 320pt window for a value measuring 214pt at AX5.",
+    "reference": "references/usability/05-adaptive-review-method.md#1-classify-the-sizing-strategy-first"
   },
   {
     "id": "density-value-leftover",
@@ -19,7 +20,8 @@
     "line": 21,
     "title": "Value column sized by leftover space at regular width",
     "ruleRef": "density/leftover-sizing",
-    "evidence": "Measurement: on a 1024pt window the Spacer commits ~830pt to render a 5-character number."
+    "evidence": "Measurement: on a 1024pt window the Spacer commits ~830pt to render a 5-character number.",
+    "reference": "references/review/03-density-and-economy.md#the-leftover-sizing-rule"
   },
   {
     "id": "flow-compose-draft-lost",
@@ -30,7 +32,8 @@
     "line": 14,
     "title": "Compose draft in @State lost on swipe-dismiss and termination",
     "ruleRef": "flow/draft-in-sheet",
-    "evidence": "subject and body_ are @State inside ComposeSheet; the .sheet carries no interactiveDismissDisabled and nothing persists on scenePhase change."
+    "evidence": "subject and body_ are @State inside ComposeSheet; the .sheet carries no interactiveDismissDisabled and nothing persists on scenePhase change.",
+    "reference": "references/usability/01-task-flows-and-journeys.md#4-state-that-carries-forward"
   },
   {
     "id": "flow-pop-gesture-killed",
@@ -41,7 +44,8 @@
     "line": 23,
     "title": "Custom back button breaks the interactive pop gesture",
     "ruleRef": "flow/broken-pop-gesture",
-    "evidence": "navigationBarBackButtonHidden(true) with a hand-rolled toolbar replacement; the edge swipe is gone."
+    "evidence": "navigationBarBackButtonHidden(true) with a hand-rolled toolbar replacement; the edge swipe is gone.",
+    "reference": "references/usability/03-navigation-and-information-architecture.md#4-back-behaviour"
   },
   {
     "id": "state-no-empty-view",
@@ -52,7 +56,8 @@
     "line": 22,
     "title": "No empty state; an empty list renders a bar over nothing",
     "ruleRef": "state/missing-empty",
-    "evidence": "List(visible) with no branch on visible.isEmpty and no ContentUnavailableView anywhere in the file."
+    "evidence": "List(visible) with no branch on visible.isEmpty and no ContentUnavailableView anywhere in the file.",
+    "reference": "references/usability/04-states-feedback-and-affordances.md#1-the-complete-state-set"
   },
   {
     "id": "state-search-empty-conflated",
@@ -63,7 +68,8 @@
     "line": 22,
     "title": "Empty and zero-results conflated despite different recoveries",
     "ruleRef": "state/empty-vs-zero-results-conflated",
-    "evidence": "The searchText filter and the no-data case reach the same blank List; one needs a create action, the other needs the filter cleared."
+    "evidence": "The searchText filter and the no-data case reach the same blank List; one needs a create action, the other needs the filter cleared.",
+    "reference": "references/usability/04-states-feedback-and-affordances.md#1-the-complete-state-set"
   },
   {
     "id": "forms-keyboard-covers-submit",
@@ -74,7 +80,8 @@
     "line": 20,
     "title": "Number pad with no dismissal traps keyboard over the Pay button",
     "ruleRef": "forms/keyboard-trap",
-    "evidence": "keyboardType(.numberPad) and (.decimalPad) with no ToolbarItemGroup(placement: .keyboard), no scrollDismissesKeyboard and no tap-to-dismiss."
+    "evidence": "keyboardType(.numberPad) and (.decimalPad) with no ToolbarItemGroup(placement: .keyboard), no scrollDismissesKeyboard and no tap-to-dismiss.",
+    "reference": "references/usability/02-forms-and-error-recovery.md#5-input-types-keyboards-and-autofill"
   },
   {
     "id": "forms-autofill-dead",
@@ -85,7 +92,8 @@
     "line": 18,
     "title": "Missing textContentType on payment fields kills AutoFill",
     "ruleRef": "forms/missing-content-type",
-    "evidence": "Neither the name nor the card field declares textContentType, so .name and .creditCardNumber AutoFill never offers."
+    "evidence": "Neither the name nor the card field declares textContentType, so .name and .creditCardNumber AutoFill never offers.",
+    "reference": "references/usability/02-forms-and-error-recovery.md#5-input-types-keyboards-and-autofill"
   },
   {
     "id": "density-ipad-stretched-phone",
@@ -96,7 +104,8 @@
     "line": 18,
     "title": "List-plus-detail single column wastes the regular-width window",
     "ruleRef": "density/stretched-phone",
-    "evidence": "Measurement: NavigationStack only; no NavigationSplitView and no adaptive grid in the file, so a 1024pt window renders one column of label-and-value rows."
+    "evidence": "Measurement: NavigationStack only; no NavigationSplitView and no adaptive grid in the file, so a 1024pt window renders one column of label-and-value rows.",
+    "reference": "references/review/03-density-and-economy.md#the-ipad-question"
   },
   {
     "id": "adaptive-viewthatfits-all-overflow",
@@ -107,7 +116,8 @@
     "line": 19,
     "title": "ViewThatFits has no candidate that fits at accessibility sizes",
     "ruleRef": "adaptive/viewthatfits-no-fitting-candidate",
-    "evidence": "Both candidates are horizontal with the same fixed 32pt icon; the system renders the last one clipped when neither fits."
+    "evidence": "Both candidates are horizontal with the same fixed 32pt icon; the system renders the last one clipped when neither fits.",
+    "reference": "references/usability/05-adaptive-review-method.md#1-classify-the-sizing-strategy-first"
   },
   {
     "id": "adaptive-icon-not-scaled",
@@ -118,7 +128,8 @@
     "line": 21,
     "title": "Fixed 32pt icon beside scaling text collapses proportions",
     "ruleRef": "adaptive/no-scaled-metric",
-    "evidence": "frame(width: 32, height: 32) with no @ScaledMetric while the adjacent Text scales to AX5."
+    "evidence": "frame(width: 32, height: 32) with no @ScaledMetric while the adjacent Text scales to AX5.",
+    "reference": "references/usability/05-adaptive-review-method.md#4-dynamic-type-is-the-platforms-zoom"
   },
   {
     "id": "adaptive-overlay-bar-clips-last-row",
@@ -129,7 +140,8 @@
     "line": 21,
     "title": "Overlay bar leaves the last list row permanently unreachable",
     "ruleRef": "adaptive/overlay-instead-of-safe-area-inset",
-    "evidence": "overlay(alignment: .bottom) does not inset scroll content; safeAreaInset(edge: .bottom) would."
+    "evidence": "overlay(alignment: .bottom) does not inset scroll content; safeAreaInset(edge: .bottom) would.",
+    "reference": "references/usability/05-adaptive-review-method.md#5-safe-areas-are-two-rules-not-one"
   },
   {
     "id": "forms-delete-unguarded",
@@ -140,7 +152,8 @@
     "line": 20,
     "title": "Irreversible swipe delete with neither confirmation nor undo",
     "ruleRef": "forms/destructive-unguarded",
-    "evidence": "onDelete calls store.deletePermanently with no confirmationDialog and no undo affordance."
+    "evidence": "onDelete calls store.deletePermanently with no confirmationDialog and no undo affordance.",
+    "reference": "references/usability/02-forms-and-error-recovery.md#7-destructive-actions-confirm-or-undo-or-both"
   },
   {
     "id": "forms-delete-all-no-count",
@@ -151,7 +164,8 @@
     "line": 27,
     "title": "Delete All never states how many records it destroys",
     "ruleRef": "forms/bulk-without-count",
-    "evidence": "The toolbar button destroys the whole collection with no count in any label or message."
+    "evidence": "The toolbar button destroys the whole collection with no count in any label or message.",
+    "reference": "references/usability/02-forms-and-error-recovery.md#7-destructive-actions-confirm-or-undo-or-both"
   },
   {
     "id": "ia-six-tabs-overflow",
@@ -162,7 +176,8 @@
     "line": 14,
     "title": "Six top-level tabs; the platform hides the sixth in More",
     "ruleRef": "ia/tab-overflow",
-    "evidence": "TabView declares six tabItem children; iOS collapses items past five into a More list."
+    "evidence": "TabView declares six tabItem children; iOS collapses items past five into a More list.",
+    "reference": "references/usability/03-navigation-and-information-architecture.md#1-navigation-models"
   },
   {
     "id": "ia-trends-untitled",
@@ -173,7 +188,8 @@
     "line": 26,
     "title": "Trends sets no navigationTitle so children show a bare Back button",
     "ruleRef": "ia/missing-navigation-title",
-    "evidence": "TrendsView's NavigationStack has no navigationTitle; every other tab root sets one."
+    "evidence": "TrendsView's NavigationStack has no navigationTitle; every other tab root sets one.",
+    "reference": "references/usability/03-navigation-and-information-architecture.md#3-wayfinding-knowing-where-you-are"
   },
   {
     "id": "conformance-tile-drag-strands",
@@ -184,7 +200,8 @@
     "line": 51,
     "title": "Tile drag offset in @State strands when the system cancels the drag",
     "ruleRef": "conformance/drag-state-strands-on-cancel",
-    "evidence": "Source: dragOffset is @State written in .onChanged and zeroed only in .onEnded (conformance-gestures.swift:51); SwiftUI runs onEnded only when the gesture succeeds, so a cancelled drag leaves the tile at the cancelled offset until the next drag."
+    "evidence": "Source: dragOffset is @State written in .onChanged and zeroed only in .onEnded (conformance-gestures.swift:51); SwiftUI runs onEnded only when the gesture succeeds, so a cancelled drag leaves the tile at the cancelled offset until the next drag.",
+    "reference": "references/interaction/03-direct-manipulation-drag.md#returning-cleanly-gesturestate-reset-transactions"
   },
   {
     "id": "conformance-whats-new-swipe-dead",
@@ -195,7 +212,8 @@
     "line": 156,
     "title": "Read-only What's New sheet disables swipe-to-dismiss with nothing to lose",
     "ruleRef": "conformance/swipe-dismiss-disabled",
-    "evidence": "Source: WhatsNewSheet applies .interactiveDismissDisabled() with no condition (conformance-gestures.swift:156); the sheet holds no editable state, so the swipe is dead with nothing to protect."
+    "evidence": "Source: WhatsNewSheet applies .interactiveDismissDisabled() with no condition (conformance-gestures.swift:156); the sheet holds no editable state, so the swipe is dead with nothing to protect.",
+    "reference": "references/patterns/05-modality-sheets.md#drag-to-dismiss-and-interactivedismissdisabled-ethics"
   },
   {
     "id": "conformance-capture-under-chrome",
@@ -206,7 +224,8 @@
     "line": 73,
     "title": "Capture controls lay out under the status bar and home indicator",
     "ruleRef": "conformance/content-ignores-safe-area",
-    "evidence": "Source: .ignoresSafeArea() is on the ZStack holding the Close and shutter buttons (conformance-content-ignores-safe-area.swift:73), not on CameraPreview alone."
+    "evidence": "Source: .ignoresSafeArea() is on the ZStack holding the Close and shutter buttons (conformance-content-ignores-safe-area.swift:73), not on CameraPreview alone.",
+    "reference": "references/usability/05-adaptive-review-method.md#5-safe-areas-are-two-rules-not-one"
   },
   {
     "id": "conformance-drawer-navigation",
@@ -217,7 +236,8 @@
     "line": 47,
     "title": "Slide-in drawer is the only top-level navigation on iPhone",
     "ruleRef": "conformance/hamburger-drawer",
-    "evidence": "Source: no TabView; four top-level sections are reached only through a line.3.horizontal button that slides a side menu in (conformance-hamburger-drawer.swift:47)."
+    "evidence": "Source: no TabView; four top-level sections are reached only through a line.3.horizontal button that slides a side menu in (conformance-hamburger-drawer.swift:47).",
+    "reference": "references/usability/03-navigation-and-information-architecture.md#1-navigation-models"
   },
   {
     "id": "conformance-pill-switch-look-alike",
@@ -228,7 +248,8 @@
     "line": 51,
     "title": "Shape-drawn push switch has no switch trait, value or VoiceOver path",
     "ruleRef": "conformance/control-look-alike",
-    "evidence": "Source: PillSwitch draws a Capsule and Circle and flips isOn in .onTapGesture (conformance-web-controls.swift:51) with no accessibilityRepresentation, trait or value; the row below uses a real Toggle."
+    "evidence": "Source: PillSwitch draws a Capsule and Circle and flips isOn in .onTapGesture (conformance-web-controls.swift:51) with no accessibilityRepresentation, trait or value; the row below uses a real Toggle.",
+    "reference": "references/interaction/06-custom-controls-reorderable.md#the-apple-way"
   },
   {
     "id": "conformance-digest-row-menu-chrome",
@@ -239,7 +260,8 @@
     "line": 60,
     "title": "Digest-day row's text block is a Menu label on the automatic style, so the menu capsule frames the content",
     "ruleRef": "conformance/menu-chrome-on-content",
-    "evidence": "Source: DigestDayRow wraps a two-line VStack of Text as the label of a Menu with no menuStyle or buttonStyle (conformance-web-controls.swift:60); on iOS 26+ the automatic style draws the tinted menu capsule around the whole block. Fix: .menuStyle(.button).buttonStyle(.plain) on the Menu."
+    "evidence": "Source: DigestDayRow wraps a two-line VStack of Text as the label of a Menu with no menuStyle or buttonStyle (conformance-web-controls.swift:60); on iOS 26+ the automatic style draws the tinted menu capsule around the whole block. Fix: .menuStyle(.button).buttonStyle(.plain) on the Menu.",
+    "reference": "references/interaction/06-custom-controls-reorderable.md#the-apple-way"
   },
   {
     "id": "color-literal-push-label",
@@ -250,7 +272,8 @@
     "line": 24,
     "title": "Literal near-black row label disappears on the Dark Mode grouped row",
     "ruleRef": "color/literal-text-color",
-    "evidence": "Derived: Color(red: 0.11, green: 0.11, blue: 0.12) = #1C1C1F against secondarySystemGroupedBackground Dark #1C1C1E is 1.00:1; Light #FFFFFF is 17.00:1 (conformance-web-controls.swift:24)."
+    "evidence": "Derived: Color(red: 0.11, green: 0.11, blue: 0.12) = #1C1C1F against secondarySystemGroupedBackground Dark #1C1C1E is 1.00:1; Light #FFFFFF is 17.00:1 (conformance-web-controls.swift:24).",
+    "reference": "references/design/04-color-system.md#custom-colors-via-asset-catalog"
   },
   {
     "id": "conformance-web-kit-glyphs",
@@ -261,6 +284,7 @@
     "line": 40,
     "title": "Web-kit glyphs mixed with SF Symbols in one bottom toolbar",
     "ruleRef": "conformance/mixed-icon-set",
-    "evidence": "Source: Image(\"ri-heart-line\"), Image(\"ri-heart-fill\") and Image(\"ri-chat-3-line\") are bundled web-kit glyphs beside ShareLink's SF Symbol in one bottomBar group (conformance-icon-drift.swift:40); heart, heart.fill and bubble.left exist as SF Symbols."
+    "evidence": "Source: Image(\"ri-heart-line\"), Image(\"ri-heart-fill\") and Image(\"ri-chat-3-line\") are bundled web-kit glyphs beside ShareLink's SF Symbol in one bottomBar group (conformance-icon-drift.swift:40); heart, heart.fill and bubble.left exist as SF Symbols.",
+    "reference": "references/design/05-sf-symbols.md#common-mistakes"
   }
 ]

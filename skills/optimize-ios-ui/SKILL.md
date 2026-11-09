@@ -24,6 +24,7 @@ This skill dispatches 2 specialist agents in parallel. Resolve the plugin root f
 
 After both complete, merge findings:
 - Cross-reference: if animation-haptics-engineer suggests a heavier spring that performance-engineer flags as causing hitches, note the conflict and suggest a compromise
+- Downgrade any confidence class above what its evidence supports (`references/review/02-evidence-pipeline.md#confidence-calibration`)
 - Order by impact (most noticeable improvement first)
 - Group by screen/flow
 

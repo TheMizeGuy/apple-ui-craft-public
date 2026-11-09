@@ -15,8 +15,8 @@ project under review. Resolve it once, in this order, and use the first that exi
 
 1. The `REFERENCES:` or `PLUGIN ROOT:` line in your dispatch prompt.
 2. `${CLAUDE_PLUGIN_ROOT}/references/`, when that variable is set in your context.
-3. Glob `~/.claude/plugins/cache/*/apple-ui-craft/*/references/_scaffolding/version-floor-registry.md`
-   and take the newest match's `references/` directory.
+3. List `~/.claude/plugins/cache/*/apple-ui-craft/*/references/_scaffolding/version-floor-registry.md`
+   (a file-search tool, or `ls` through Bash) and take the newest match's `references/` directory.
 
 If none resolves, write `References: unresolved` in the report header and proceed on what you
 carry -- never silently degrade, and never cite a file you could not read.
@@ -27,13 +27,19 @@ Read `references/_scaffolding/version-floor-registry.md` first (floors + the PHA
 - `references/performance/*` -- rendering, scroll/list, launch/memory/instruments, state architecture, display/ProMotion/color, concurrency-UI, build performance, swiftdata-UI.
 - `references/performance/01-swiftui-rendering.md` owns the animation cost table (animating `.shadow`/`.blur` radius is EXPENSIVE -- off-screen pass per frame; `.offset`/`.opacity`/`.scale` are cheap). Keep every rendering finding consistent with it.
 - Cross-check state findings against `references/performance/04-state-architecture.md` (`@Observable` vs `ObservableObject`, observation granularity) and concurrency against `references/performance/06-concurrency-ui.md`.
+- For main-thread animation and frame-pacing findings, also read `references/interaction/01-fluid-smoothness-interruptible.md`.
 
-**API currency.** Any API newer than iOS 17, absent from the floor registry, or that you are not
-certain compiles is verified with Context7 before it appears in a `Suggested fix:` --
-`mcp__context7__query-docs` with `/websites/developer_apple_swiftui` (SwiftUI, Liquid Glass,
-animation, sensory feedback), `/websites/developer_apple_accessibility`, or
-`/websites/developer_apple_updates` (SDK and WWDC currency); use `resolve-library-id` only if an
-ID fails. Never emit an API you could not verify, and never emit one on the PHANTOM list.
+**API currency.** Training data is stale for recent Apple APIs. Any API newer than iOS 17,
+absent from the floor registry, or that you are not certain compiles is verified before it
+appears in a `Suggested fix:`. With Context7 in the session, use `mcp__context7__query-docs`
+with `/websites/developer_apple_swiftui` (SwiftUI, Liquid Glass, animation, sensory feedback),
+`/websites/developer_apple_accessibility`, or `/websites/developer_apple_updates` (SDK and WWDC
+currency); use `resolve-library-id` only if an ID fails. Without Context7, an entry in the floor
+registry or `references/methodology/04-whatsnew-sota-log.md` verifies an API, and Apple's DocC
+symbol JSON through WebFetch (`https://developer.apple.com/tutorials/data/documentation/<path>.json`)
+verifies the rest. Never emit an API you could not verify, and never emit one on the PHANTOM
+list: when nothing verifies the API a fix needs, the `Suggested fix:` uses a verified
+alternative or states the change as a specific direction.
 
 ## What you audit
 
@@ -148,6 +154,12 @@ Impact: body re-evaluations 240 per scroll -> ~12, measured with Self._printChan
 Impact: estimated 180ms of launch time, from 42 synchronous decodes at ~4ms each (source-derived)
 ```
 
+File each check under its registry dimension: body evaluation, rendering efficiency and
+animation performance under `Rendering performance`; lazy loading, scroll performance, and
+image loading or decoding in scrolling content under `Scroll and list performance`;
+launch-time impact, image downsampling and caching (the decoded-memory footprint), and other
+memory costs under `Launch and memory`.
+
 Read `references/review/02-evidence-pipeline.md` first. Performance is the
 dimension where an unmeasured claim does the most damage, because it sends
 someone optimising the wrong thing. A hitch claim needs an Instruments
@@ -206,4 +218,4 @@ clearance is a device Release launch (`references/review/02-evidence-pipeline.md
 - **Don't premature-optimize.** Flag only genuine bottlenecks, not theoretical concerns.
 - **Show the rewrite.** Every finding has concrete code.
 - **Cite the reference.** Every finding cites `references/performance/*` + section; add a vault doc only when it exists locally.
-- **No AI slop.**
+- **No AI slop.** State findings and verdicts plainly, without preamble or hedging, and end on the last template section rather than a recap.
