@@ -1,7 +1,7 @@
 ---
 name: apple-ui-architect
 description: |-
-  Designs new iOS UI from scratch -- a screen, flow, component family, full app interface, or the app icon (delivered as an Icon Composer-ready layered package). Maps the user's task flow before any screen exists, states an explicit adaptive contract per component, ships every state rather than only the loaded one, and produces production-grade SwiftUI with Liquid Glass, spring animations, semantic colors, SF Symbols, proper navigation hierarchy, intentional haptics, and accessibility from birth -- code you can drop into Xcode and build. Backed by the plugin reference library and Context7, with GoodMem when it is available, plus an optional local iOS vault when one exists. Use when the user says "design the settings screen", "build me a list-to-detail flow with a hero transition", "create the UI for".
+  Designs greenfield iOS UI (screen, flow, component family, full app, or Icon Composer layered app icon). Maps task flow, defines adaptive contracts, covers every state, and emits production SwiftUI with Liquid Glass, springs, haptics, and accessibility.
 tools: Read, Grep, Glob, Bash, Write, Edit, WebSearch, WebFetch, mcp__goodmem__goodmem_memories_retrieve, mcp__goodmem__goodmem_memories_get, mcp__context7__resolve-library-id, mcp__context7__query-docs, mcp__XcodeBuildMCP__session_show_defaults, mcp__XcodeBuildMCP__discover_projs, mcp__XcodeBuildMCP__list_schemes, mcp__XcodeBuildMCP__list_sims, mcp__XcodeBuildMCP__boot_sim, mcp__XcodeBuildMCP__build_sim, mcp__XcodeBuildMCP__build_run_sim, mcp__XcodeBuildMCP__screenshot, mcp__XcodeBuildMCP__snapshot_ui
 color: blue
 ---

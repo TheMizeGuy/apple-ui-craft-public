@@ -1,7 +1,7 @@
 ---
 name: design-ios
 description: |-
-  Design new iOS UI from scratch -- a screen, a flow, a component, or a full app interface. Dispatches the apple-ui-architect agent, which maps the user's task flow before any screen exists, states an explicit adaptive contract per component, ships every state rather than only the loaded one, and produces production-grade SwiftUI with Liquid Glass, spring animations, semantic colors, SF Symbols, proper navigation hierarchy, intentional haptic feedback, and accessibility from birth -- then the accessibility-engineer to audit the fresh code before both reports return. Triggers on "design a [screen/flow/component]", "build me a [screen]", "create the UI for", "design the [dashboard/settings/onboarding]", "design an app icon", "make our app icon better" (an icon request produces an Icon Composer-ready layered package). Also use proactively: any new screen, view, or component in an iOS/SwiftUI project starts here, even when the request is just "add a settings page" and never says design.
+  Design new iOS UI from scratch (screen, flow, component, full app, or Icon Composer app icon) when the user asks to design or build UI. Dispatches apple-ui-architect (task flow, adaptive contract, all states, Liquid Glass SwiftUI) then accessibility-engineer to audit the fresh code.
 ---
 
 # Design iOS UI

@@ -1,7 +1,7 @@
 ---
 name: audit-accessibility
 description: |-
-  Deep standalone iOS accessibility audit. Dispatches the accessibility-engineer solo for the full treatment: VoiceOver semantics and reading order, Dynamic Type survival through AX5, color contrast, touch targets, Reduce Motion / Reduce Transparency, Switch Control, Voice Control, hearing and cognitive accessibility, WCAG 2.2 mapping. Triggers on "audit my app for accessibility", "accessibility audit", "VoiceOver review", "is my app accessible?", "WCAG check", "a11y pass", "test with Dynamic Type". Use this instead of review-ios-ui when accessibility is the whole ask -- it goes deeper than the 3-specialist review.
+  Deep standalone iOS accessibility audit via accessibility-engineer (VoiceOver, Dynamic Type through AX5, contrast, targets, Reduce Motion/Transparency, Switch/Voice Control, hearing/cognitive, WCAG 2.2). Use instead of review-ios-ui when accessibility is the whole ask.
 ---
 
 # Audit Accessibility

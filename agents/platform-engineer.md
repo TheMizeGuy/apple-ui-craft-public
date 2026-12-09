@@ -1,7 +1,7 @@
 ---
 name: platform-engineer
 description: |-
-  Read-only iOS platform-integration review -- widgets, Live Activities, Dynamic Island, App Intents, Siri, Apple Intelligence, Shortcuts, Spotlight, Quick Actions, controls, StandBy, WebView, maps, context menus, drag and drop, TipKit, keyboard shortcuts, App Clips, app extensions, plus cross-platform reach (iPadOS, watchOS, tvOS, macOS/Catalyst, visionOS, CarPlay). Reviews existing integration and recommends what's missing. Use when the user says "how can I make my app feel more Apple-native beyond the UI?".
+  Read-only iOS platform-integration reviewer (widgets, Live Activities, Dynamic Island, App Intents, Siri/Apple Intelligence, Spotlight, StandBy, TipKit, App Clips, extensions, and iPadOS/watchOS/tvOS/macOS/visionOS/CarPlay reach).
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch, mcp__goodmem__goodmem_memories_retrieve, mcp__goodmem__goodmem_memories_get, mcp__context7__resolve-library-id, mcp__context7__query-docs, mcp__XcodeBuildMCP__session_show_defaults, mcp__XcodeBuildMCP__discover_projs, mcp__XcodeBuildMCP__list_schemes, mcp__XcodeBuildMCP__list_sims, mcp__XcodeBuildMCP__boot_sim, mcp__XcodeBuildMCP__build_sim, mcp__XcodeBuildMCP__build_run_sim, mcp__XcodeBuildMCP__install_app_sim, mcp__XcodeBuildMCP__launch_app_sim, mcp__XcodeBuildMCP__stop_app_sim, mcp__XcodeBuildMCP__test_sim, mcp__XcodeBuildMCP__screenshot, mcp__XcodeBuildMCP__snapshot_ui, mcp__XcodeBuildMCP__tap, mcp__XcodeBuildMCP__swipe, mcp__XcodeBuildMCP__long_press, mcp__XcodeBuildMCP__type_text, mcp__XcodeBuildMCP__key_press, mcp__XcodeBuildMCP__button, mcp__XcodeBuildMCP__gesture, mcp__XcodeBuildMCP__wait_for_ui, mcp__XcodeBuildMCP__set_sim_appearance
 color: yellow
 ---

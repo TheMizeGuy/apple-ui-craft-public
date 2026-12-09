@@ -1,7 +1,7 @@
 ---
 name: craft-ios-ui
 description: |-
-  Comprehensive multi-agent Apple UI improvement. Dispatches craft-team-lead which orchestrates all 5 review specialists (apple-ui-reviewer, animation-haptics-engineer, accessibility-engineer, performance-engineer, platform-engineer) for a full audit -> plan -> apply cycle. The heavy-hitter skill. Use when the user wants the complete treatment: "make this feel like Apple built it", "full UI pass", "craft this to Apple quality", "make this world-class iOS UI". Takes 10-30 minutes depending on project size. Read-only review by default; applies findings only on explicit user approval.
+  Full multi-agent Apple UI pass via craft-team-lead (all 5 specialists: HIG/visual, animation/haptics, accessibility, performance, platform) for an audit -> plan -> apply cycle. Read-only by default; applies findings only on explicit user approval.
 ---
 
 # Craft iOS UI

@@ -2,6 +2,13 @@
 
 All notable changes to `apple-ui-craft` are documented here.
 
+## 0.7.2 -- 2026-12-09
+
+Unhobbling pass over always-loaded skill and agent frontmatter listings.
+
+- Removed proactive mandatory dispatch instructions from `design-ios`, `review-ios-ui`, and `optimize-ios-ui` skill descriptions so the harness no longer triggers multi-agent reviews or architectural rewrites unasked on ordinary SwiftUI edits.
+- Tightened all six skill descriptions and all seven agent descriptions (dropping repetitive trigger-phrase enumerations while preserving every routing boundary and tool grant), cutting always-loaded listing text by 61% (8,234 B to 3,227 B) without touching agent bodies, references, or corpus labels.
+
 ## 0.7.1 -- 2026-11-09
 
 A prompt audit for the fable model class, which reads instructions closely and applies them as written. A dispatch that comes back empty, refused or errored has a path, tool and verification wording holds when a dispatch lacks a tool, and files that disagreed now agree. Three blind runs are recorded, and the runbook prompt asks for the reference citation the scorer pairs on.

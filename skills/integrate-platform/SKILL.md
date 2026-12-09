@@ -1,7 +1,7 @@
 ---
 name: integrate-platform
 description: |-
-  Deepen an iOS app's system integration. Dispatches the platform-engineer solo to audit existing integration and map what's missing: widgets, Live Activities, Dynamic Island, Control Center controls, App Intents, Siri and Apple Intelligence schemas, Spotlight, Quick Actions, StandBy, context menus, drag and drop, TipKit, keyboard shortcuts, Maps, WebView, App Clips, app extensions, plus cross-platform reach (iPadOS, watchOS, tvOS, macOS/Catalyst, visionOS, CarPlay). Triggers on "make my app feel more native beyond the UI", "add widgets", "should I build a Live Activity?", "App Intents audit", "platform integration", "system integration opportunities", "bring my app to [watch/Vision Pro/CarPlay]".
+  Audit and plan iOS system integration via platform-engineer: widgets, Live Activities, Dynamic Island, Control Center, App Intents, Siri/Apple Intelligence, Spotlight, StandBy, TipKit, App Clips, extensions, and cross-platform reach (iPadOS, watchOS, tvOS, macOS, visionOS, CarPlay).
 ---
 
 # Integrate Platform

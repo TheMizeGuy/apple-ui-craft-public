@@ -1,7 +1,7 @@
 ---
 name: craft-team-lead
 description: |-
-  Orchestrator for comprehensive Apple UI improvement. Dispatches apple-ui-reviewer + animation-haptics-engineer + accessibility-engineer + performance-engineer + platform-engineer in parallel, then merges and prioritizes into a unified report. Only invoke for the full craft-ios-ui workflow, not single-dimension reviews. Dispatched as general-purpose with this body inlined, not through the plugin namespace, because it needs the Agent tool to dispatch its team. Use when the user says "make this app feel like Apple built it", "full UI craft pass".
+  Orchestrator for craft-ios-ui only (not single-dimension reviews). Dispatched as general-purpose with this body inlined so it has the Agent tool; runs all 5 review specialists in parallel and merges a prioritized report.
 tools: Read, Grep, Glob, Bash, Agent, WebSearch, WebFetch, mcp__goodmem__goodmem_memories_retrieve, mcp__goodmem__goodmem_memories_get, mcp__context7__resolve-library-id, mcp__context7__query-docs
 color: cyan
 ---

@@ -1,7 +1,7 @@
 ---
 name: optimize-ios-ui
 description: |-
-  Optimize iOS UI animations, haptics, and rendering performance. Dispatches animation-haptics-engineer (motion tuning + haptic placement) and performance-engineer (body evaluation, scroll, image handling, rendering) in parallel. Merges findings into a unified optimization report. Triggers on "optimize my animations", "improve haptics", "fix scroll jank", "optimize iOS UI performance", "make animations smoother", "add haptics", "tune springs". Also use proactively when a change touches animation, transition, gesture, haptic, or scroll code in an iOS project.
+  Optimize iOS UI animations, haptics, and rendering performance when requested. Dispatches animation-haptics-engineer and performance-engineer in parallel for a unified optimization report.
 ---
 
 # Optimize iOS UI
