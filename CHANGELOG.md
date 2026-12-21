@@ -2,6 +2,10 @@
 
 All notable changes to `apple-ui-craft` are documented here.
 
+## 0.7.3 -- 2026-12-21
+
+- API checks use the Context7 CLI. The architect and the five review agents verify an API with `ctx7 docs <library ID> "<API shape>"` in Bash, where they named an MCP tool that many sessions do not have. When `ctx7` is not installed or finds nothing, the floor registry, `methodology/04` and Apple's DocC symbol JSON verify an API as before. The `mcp__context7__*` names leave all seven agents' `tools:` lines.
+
 ## 0.7.2 -- 2026-12-09
 
 Unhobbling pass over always-loaded skill and agent frontmatter listings.

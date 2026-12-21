@@ -145,7 +145,7 @@ The session that runs a skill chooses the model for each agent it dispatches; no
 - An iOS Development knowledge vault, distilled into the reference library
 - A version-floor registry verified against Apple's symbol metadata (iOS 13 through iOS 27, with the 27.1/27.2 beta tier fenced)
 - GoodMem, when configured, for an optional query of prior debugging and audit findings
-- Context7 for live Apple framework docs
+- Context7, through its `ctx7` CLI when installed, for live Apple framework docs
 - XcodeBuildMCP, when available, for the Runtime evidence mode: build, run, `snapshot_ui` geometry, driven sequences
 
 ## Acknowledgements

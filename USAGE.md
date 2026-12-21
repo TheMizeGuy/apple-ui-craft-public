@@ -19,7 +19,7 @@ git clone https://github.com/TheMizeGuy/apple-ui-craft-public.git
 claude --plugin-dir ./apple-ui-craft-public
 ```
 
-No build step, no configuration. The plugin is Markdown-only: skills, agents, and a reference library. It uses GoodMem and Context7 when they are available in your session and degrades gracefully when they are not.
+No build step, no configuration. The plugin is Markdown-only: skills, agents, and a reference library. It uses GoodMem when your session has it and Context7 when the `ctx7` CLI is installed, and degrades gracefully without them.
 
 
 ## The skills

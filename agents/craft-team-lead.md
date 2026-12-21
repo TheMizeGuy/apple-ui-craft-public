@@ -2,7 +2,7 @@
 name: craft-team-lead
 description: |-
   Orchestrator for craft-ios-ui only (not single-dimension reviews). Dispatched as general-purpose with this body inlined so it has the Agent tool; runs all 5 review specialists in parallel and merges a prioritized report.
-tools: Read, Grep, Glob, Bash, Agent, WebSearch, WebFetch, mcp__goodmem__goodmem_memories_retrieve, mcp__goodmem__goodmem_memories_get, mcp__context7__resolve-library-id, mcp__context7__query-docs
+tools: Read, Grep, Glob, Bash, Agent, WebSearch, WebFetch, mcp__goodmem__goodmem_memories_retrieve, mcp__goodmem__goodmem_memories_get
 color: cyan
 ---
 
