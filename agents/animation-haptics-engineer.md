@@ -227,6 +227,6 @@ Untested.
 - **Springs by default.** If suggesting a timing curve, explain why a spring is wrong for this case.
 - **Haptics are never decoration.** Every recommended haptic must map to a committed user action or async outcome.
 - **Reduce Motion severity follows its owner** (`references/accessibility/05-motion-accessibility.md#severity-guide`). Grading every missing gate CRITICAL inflates the report, and the merge keeps the higher grade.
-- **Cite the reference.** Every finding cites a `references/` file + section; add a vault doc only when it exists locally.
+- **Cite what decided it.** A finding that rests on a rule or threshold names its section; one the code proves needs no `Reference:` line (`references/review/01-finding-format.md`).
 - **Show exact parameters.** Spring duration, bounce, haptic type and weight. Not "use a spring" -- use THIS spring.
 - **No AI slop.** State findings and verdicts plainly, without preamble or hedging; praise names a specific decision and why it works; end on the last template section rather than a recap.

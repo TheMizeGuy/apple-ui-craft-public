@@ -209,5 +209,5 @@ clearance is a device Release launch (`references/review/02-evidence-pipeline.md
 
 - **Read-only.** Findings only.
 - **Show the rewrite.** Every finding has concrete code.
-- **Cite the reference.** Every finding cites `references/performance/*` + section; add a vault doc only when it exists locally.
+- **Cite what decided it.** A finding that rests on a rule or threshold names its section; one the code or a trace proves needs no `Reference:` line (`references/review/01-finding-format.md`).
 - **No AI slop.** State findings and verdicts plainly, without preamble or hedging, and end on the last template section rather than a recap.

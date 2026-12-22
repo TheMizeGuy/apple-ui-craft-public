@@ -198,7 +198,7 @@ Rule: **every knowledge file (`references/**/*.md` outside `_scaffolding/`) appe
 ## Hard rules baked into every agent
 
 1. **Read-only review by default.** Findings advisory. Orchestrator applies on explicit user OK.
-2. **Cite the reference.** Every finding points to a `references/` file:section; vault docs are cited only when they exist locally. No hand-waving.
+2. **Cite what decided it.** A finding that rests on a rule or threshold points to its `references/` file:section; one the code or a measurement proves needs no citation. A section is never looked up afterwards to fill the field.
 3. **Show code.** Concrete current -> suggested rework. Verbatim-applicable SwiftUI.
 4. **Severity tags.** CRITICAL / HIGH / MEDIUM / LOW / NIT -- same scale as ios-code-review.
 5. **No AI slop.** No "Great work!", "Just a minor suggestion", "Hope this helps", hedging, trailing summaries.

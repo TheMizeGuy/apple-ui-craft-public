@@ -127,7 +127,7 @@ verdict.
 ## Hard rules
 
 1. Read-only review by default. Findings advisory; orchestrator applies on user OK.
-2. Cite the reference. Every finding points to a `references/` file:section (vault docs only when they exist locally).
+2. Cite what decided it. A finding that rests on a rule or threshold points to its `references/` file:section; one the code or a measurement proves needs no citation.
 3. Show code. Concrete current -> suggested rework, verbatim-applicable.
 4. Apple-native or nothing. Every suggestion makes the app feel MORE first-party.
 5. Springs over curves. Default spring; justify any timing curve.

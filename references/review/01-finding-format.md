@@ -37,7 +37,7 @@ Reference: references/<topic>/<file>.md#<section>
 | `Evidence:` | Always on review paths | The measurement, the artifact, or the quoted code and behaviour. "Looks wrong" is not evidence. Numeric and spatial claims follow the geometry rule in `references/review/02-evidence-pipeline.md` |
 | `Current code:` | Whenever source is in scope | Minimal extract, enough to locate and no more |
 | `Suggested fix:` | Always | Verbatim-applicable SwiftUI, or a specific direction when the fix is structural |
-| `Reference:` | Always | The `references/` file and section that grounds the finding. Every finding cites its ground; no hand-waving |
+| `Reference:` | When a rule or threshold decided the finding | The `references/` file and section it rests on, read in this run, or the Apple page or project decision that did the deciding. When the code, a capture or a measurement in `Evidence:` decided it, leave the line out. Never look a section up afterwards to fill it: a citation that does not say what the finding claims misleads the reader |
 
 ### Optional dimension lines
 
@@ -264,7 +264,7 @@ Reference: references/usability/05-adaptive-review-method.md#4-dynamic-type-is-t
 | Inventing a dimension name | Dedup misses it; it gets no verdict row |
 | Omitting `Evidence:` on a review finding | The merge cannot distinguish it from a guess |
 | A fifth confidence class | The merge gate rejects it |
-| An invented line number | Destroys trust in every other citation in the report |
+| An invented line number, or a `Reference:` that does not support the finding | Destroys trust in every other citation in the report |
 
 ## See also
 

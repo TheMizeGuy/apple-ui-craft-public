@@ -91,9 +91,10 @@ program:
    instructing it to emit its findings as a JSON array in the canonical shape
    from `references/review/01-finding-format.md` -- one object per finding with
    `id`, `dimension`, `severity`, `confidence`, `file`, `line`, `title`,
-   `evidence`, `reference` (the `references/<topic>/<file>.md#<section>` that
-   grounds the finding, the format's `Reference:` line), and optionally
-   `ruleRef`.
+   `evidence`, `reference` (the closest `references/<topic>/<file>.md#<section>`,
+   on every finding), and optionally `ruleRef`. The format asks for a
+   `Reference:` line only when a rule decided the finding; a scoring run asks for
+   it always, because the scorer pairs by it.
 2. Save that array and score it.
 
 ```bash
@@ -148,8 +149,8 @@ a finding that repeats a ruleRef anywhere in its text.
    > findings as one JSON array in the canonical shape from
    > `references/review/01-finding-format.md`: one object per finding with `id`,
    > `dimension`, `severity`, `confidence`, `file`, `line`, `title`, `evidence`
-   > and `reference`, the `references/<topic>/<file>.md#<section>` that grounds
-   > the finding (the format's `Reference:` line).
+   > and `reference`, the `references/<topic>/<file>.md#<section>` closest to
+   > the finding, on every finding.
 
 3. Unmap and score. `unmap` rewrites each `file` and `line` to the corpus
    fixture:

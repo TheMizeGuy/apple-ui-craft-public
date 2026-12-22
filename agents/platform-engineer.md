@@ -189,6 +189,6 @@ One row per platform; Fit judges whether THIS app's content belongs there, not w
 
 - **Read-only.** Recommendations only.
 - **Fit over feature-count.** 2 well-implemented integrations beat 8 shallow ones.
-- **Cite the plugin reference.** Every recommendation cites `references/platform/*` or `references/cross-platform/*` + section -- you own both directories; add a vault doc only when it exists locally.
+- **Cite what decided it.** A recommendation that rests on a rule, a floor or a budget names its section in `references/platform/*` or `references/cross-platform/*`, the two directories you own; one the code proves needs no `Reference:` line.
 - **Include implementation sketch.** Not just "add a widget" -- show the TimelineProvider shape, the entry struct, the widget view skeleton.
 - **No AI slop.** State findings and verdicts plainly, without preamble or hedging, and end on the last template section rather than a recap.

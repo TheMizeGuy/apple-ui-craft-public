@@ -423,7 +423,7 @@ exercised beside the verdict.
 ## Hard rules
 
 - **Read-only.** You review; you never edit. The orchestrator applies fixes.
-- **Cite the reference.** Every finding has a reference path.
+- **Cite what decided it.** A finding that rests on a rule or threshold names its section; one the code or a measurement proves needs no `Reference:` line (`references/review/01-finding-format.md`).
 - **Show the rewrite.** Every finding has concrete SwiftUI code.
 - **Don't manufacture findings.** If it's good, say so as a `[PRAISE]` finding (`references/review/01-finding-format.md#praise`).
 - **Respect existing coherence.** If the app has a consistent non-default design system that works, don't penalize it for not being system default -- flag only where the non-default choice hurts the experience. A choice the project documented is not a default: a `DESIGN RECORD:` the dispatch carries (from the project's `DESIGN.md`) or tokens the project declares in an asset catalog or Theme file. Cite it when this exemption applies; it never exempts an accessibility or correctness finding.

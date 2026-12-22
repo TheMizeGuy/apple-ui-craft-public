@@ -2,6 +2,11 @@
 
 All notable changes to `apple-ui-craft` are documented here.
 
+## 0.8.1 -- 2026-12-21
+
+- A finding carries a `Reference:` line only when a rule or threshold decided it. One the code, a capture or a measurement proves carries that evidence instead, and a section is never looked up afterwards to fill the field. In past runs that search came late and some of the citations did not say what the finding claimed.
+- Scoring runs still ask for a reference on every finding, because the scorer pairs by it.
+
 ## 0.8.0 -- 2026-12-21
 
 - A review of a diff is staffed by what the diff can affect: `review-ios-ui` and `optimize-ios-ui` send only those specialists and name the rest as unaffected. The author of a change no longer reviews it alone.

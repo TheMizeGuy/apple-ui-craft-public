@@ -120,7 +120,7 @@ Every finding carries:
 
 - **A severity tag** -- `CRITICAL` (breaks the experience: a11y blocker, <44pt target, nausea-inducing motion, Liquid Glass obscuring content) / `HIGH` (noticeable degradation) / `MEDIUM` (quality gap) / `LOW` (polish) / `NIT` (taste). Praise is tagged `[PRAISE]`.
 - **A location** -- `file.swift:line-range`.
-- **A reference citation** -- `references/<domain>/<file>.md#<slug>`, with a vault path only in addition to it. No hand-waving; every claim is grounded.
+- **A reference citation**, when a rule or threshold decided the finding -- `references/<domain>/<file>.md#<slug>`. A finding the code or a measurement proves carries its evidence instead.
 - **Current -> suggested code** -- verbatim-applicable SwiftUI, not a description of what to do.
 
 For example, one finding in a report reads:
@@ -183,7 +183,7 @@ Run both before shipping: one clears the gate, the other earns the delight.
 | A finding or design suggests an API that does not compile | Training data is stale for iOS-26-era APIs (Liquid Glass, `.sensoryFeedback`, App Intents) | Check `references/_scaffolding/version-floor-registry.md`'s PHANTOM list, and verify the API shape with Context7 before applying the suggestion |
 | A review dispatches its specialists directly instead of fanning out an evidence sweep first | The scope is narrow enough that a sweep would add a hop and nothing else | Expected -- the fan-out is for wide scopes only (see [How the skills fan out](#how-the-skills-fan-out)); no action needed |
 | `review-ios-ui` runs at most 3 specialists, not all 5 | By design -- it covers visual, motion and accessibility, and on a diff only those the change can affect | Use `craft-ios-ui` for the full 5-specialist sweep that adds performance and platform-integration coverage |
-| A specialist reports `References: unresolved`, or its findings cite nothing | The dispatch prompt carried no `PLUGIN ROOT:` / `REFERENCES:` line and `${CLAUDE_PLUGIN_ROOT}` was not visible to the subagent | Re-dispatch with both lines; the skills resolve them from `${CLAUDE_PLUGIN_ROOT}` at load, and the agents glob the plugin cache as a last resort |
+| A specialist reports `References: unresolved` | The dispatch prompt carried no `PLUGIN ROOT:` / `REFERENCES:` line and `${CLAUDE_PLUGIN_ROOT}` was not visible to the subagent | Re-dispatch with both lines; the skills resolve them from `${CLAUDE_PLUGIN_ROOT}` at load, and the agents glob the plugin cache as a last resort |
 | Every review reports Source or Screenshots mode even though a simulator is available | XcodeBuildMCP is not configured in the session, or its simulator workflow is disabled | Configure XcodeBuildMCP. Its `simulator` workflow (build, run, `screenshot`, `snapshot_ui`) is on by default; enable `ui-automation` for `tap`, `swipe` and `gesture`, and `simulator-management` for `set_sim_appearance`. The reviewer agents reach Runtime mode on their own with whichever of those exist |
 
 ## FAQ
