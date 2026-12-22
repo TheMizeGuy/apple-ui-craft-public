@@ -2,6 +2,43 @@
 
 All notable changes to `apple-ui-craft` are documented here.
 
+## 0.9.0 -- 2026-12-22
+
+How a run goes:
+
+- When the request names nothing, a review covers the current branch against its merge base, uncommitted and untracked files included. `pr` is a scope of its own.
+- When the session checks its own change, or you asked to improve the UI, it fixes what is real instead of asking which findings to apply. A request to review still changes nothing.
+- Reviewers work from the source and from captures the session took. They build, boot a simulator or run a test only when you ask for a driven review, and then one of them gets one simulator.
+- `craft-ios-ui` sends the five reviewers itself and merges their answers. The `craft-team-lead` agent is gone.
+- A design that will go through `review-ios-ui` gets its accessibility audit there, not twice.
+- A finding gives the fix in a sentence or two, with code only where that leaves the change open. A defect that recurs is written once, with every place. When a dispatch asks for another shape, the agent gives that shape.
+
+Severity, because projects hold a merge on CRITICAL and HIGH:
+
+- A grade follows what the person using the app loses on a path they really take. Where two references grade one defect differently, the scale in `references/review/01-finding-format.md` decides, and several pairs that did now agree.
+- Touch targets follow Apple's two numbers: HIGH under 28pt, MEDIUM from 28 to 44pt. They were CRITICAL under 44.
+- Text that fails contrast or clips at accessibility sizes is HIGH, and CRITICAL only when required text or a control is out of reach.
+- MEDIUM, no longer HIGH: a committed action with no haptic. Glass in the content layer is MEDIUM until it costs legibility, and a card or an overlay without glass is no longer a defect worth more than LOW.
+- A launch-path change is no finding where a project test measures that path and is green.
+- Source alone can prove a failing accessibility or performance verdict. A clean one still needs the settings exercised or a device trace, and is NOT ASSESSED otherwise.
+
+Corrected:
+
+- iOS 27.1, 27.2 and 27.3 have shipped, so the iPhone Duo APIs and the others are ordinary availability gates, on every platform the SDK lists. The expanded tracking prompt has its shipped name.
+- System switches, sliders and pickers play their own haptics: a second one is the finding, a missing one is not.
+- Reduce Transparency needs a fallback only for translucency the app draws itself, because `glassEffect` and `Material` adapt alone.
+- In SwiftUI, `.clipShape` and then `.shadow` on one view is right. The height of a uniform list row scales with type.
+- Quick actions arrive in `windowScene(_:performActionFor:completionHandler:)`, and in the connection options on a cold launch.
+- Element frames come from `axe describe-ui`: the `snapshot_ui` tool of XcodeBuildMCP does not return them.
+- Agents look an API up in the installed SDK first. `ctx7` and Apple's documentation explain it, and stand in where there is no SDK.
+
+Measured: two blind runs over the test corpus give recall 0.875 and 0.917, as 0.8.0 did, with 22 and 23 findings at CRITICAL or HIGH where 0.8.0 had 26 and 26. Precision is 0.457 and 0.537 (0.553 and 0.564): it reports more small things (`tests/README.md`, runs 9 and 10).
+
+Smaller:
+
+- The six skills are 9 KB together, down from 42, and share one page, `references/_scaffolding/dispatch-protocol.md`. The agents are about 30% shorter and list no MCP tools.
+- Gone, because nothing used them: the review ledger, the CI verdict gate in `ci/`, the memory query, and `USAGE.md`, whose useful parts are in the README.
+
 ## 0.8.1 -- 2026-12-21
 
 - A finding carries a `Reference:` line only when a rule or threshold decided it. One the code, a capture or a measurement proves carries that evidence instead, and a section is never looked up afterwards to fill the field. In past runs that search came late and some of the citations did not say what the finding claimed.

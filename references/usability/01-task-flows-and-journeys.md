@@ -370,17 +370,17 @@ state has not reviewed search.
 Three modes, mirroring `references/review/02-evidence-pipeline.md`. State which
 one was used, because the confidence differs.
 
-**Mode A, driven (simulator or device available).** Walk the flow end to end,
+**Runtime (the dispatch gives you a simulator or a device).** Walk the flow end to end,
 capturing each step, then run the break tests below at every step. Highest
 confidence; flow claims are direct observations.
 
-**Mode B, code reconstruction (source, no runtime).** Build the entry inventory
+**Source.** Build the entry inventory
 and the navigation surface with the grep recipe in section 2; trace each submit
 path and its failure branches; list every `dismiss()` and every navigation
 mutation. Medium confidence. Every runtime claim is labelled inferred and the
 finding cites the line that supports it.
 
-**Mode C, screenshots only.** Flow claims are limited to what the frames show in
+**Screenshots.** Flow claims are limited to what the frames show in
 sequence. The correct flow verdict is **not assessed**, never clean. Reporting a
 clean flow verdict from static frames is a false negative on exactly the defect
 class the frames cannot contain.

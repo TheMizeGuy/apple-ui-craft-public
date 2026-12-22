@@ -167,7 +167,7 @@ A chart that conveys real information is NOT accessible until it has BOTH per-ma
 | `.chart3DCameraProjection(.orthographic) // default` | `.automatic` is the real default, not `.orthographic` | State `.automatic` as default; choose deliberately |
 | Truncated bar-chart y-axis to "show the difference better" | Data-integrity violation -- exaggerates magnitude | `.chartYScale(domain: 0...max)` |
 | `Canvas`-drawn chart with no accessibility layer | Zero VoiceOver access -- invisible to assistive tech | `Chart`/`Chart3D`, or manual `accessibilityChartDescriptor` |
-| Per-row sparkline built with a full `Chart` in a `LazyVGrid` | Latent perf CRITICAL -- axis/scale/legend machinery per cell | A plain `Path` for a 60×24 trend hint |
+| Per-row sparkline built with a full `Chart` in a `LazyVGrid` | Axis, scale and legend machinery in every cell | A plain `Path` for a 60×24 trend hint |
 | Rainbow color scale for a magnitude heatmap | No perceptual order, fails CVD and looks unprofessional | Single-hue lightness ramp (`Gradient(colors: [.blue.opacity(0.1), .blue])`) |
 | Two y-scales on one plot (dual-axis: a second series overlaid via a `ZStack` of `Chart`s or a rescaled second `yStart`) | The alignment of the two scales is arbitrary, so the chart invents a correlation the data does not contain -- the #1 chart-design mistake | Two stacked charts sharing an x-domain, small multiples, or index both series to a common base (=100 at t0) on one axis |
 

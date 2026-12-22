@@ -199,7 +199,7 @@ manager.requestAlwaysAuthorization()
 
 **Contacts** has a limited-access tier (iOS 18+) and a picker path that needs no permission at all -- reserve the full `CNContactStore.requestAccess(for:)` for features that genuinely need the whole address book (find-friends matching), and prime hardest before it since full-book access is the most sensitive contacts ask. **Photo library**: `PhotosPicker` returns user-selected images with zero permission prompt -- the selection IS the consent; only request `PHPhotoLibrary` authorization for programmatic access beyond what the user hands you.
 
-**Tracking (ATT)** is the strictest of the six: the dialog is silently dropped unless the app is `.active`, so fire it after a short delay once foregrounded, never during launch or a transition animation; check `trackingAuthorizationStatus == .notDetermined` before every call, since a second call after any decision is a no-op; and reading `ASIdentifierManager.shared().advertisingIdentifier` before authorization returns an all-zero UUID. Gating a feature or offering a reward for allowing tracking is Guideline 5.1.1(iv) and an automatic rejection. An expanded ATT prompt -- `requestTrackingAuthorization(usingExpandedInterface:additionalInformationAction:completionHandler:)` with a Markdown purpose string in `NSUserTrackingMarkdownUsageDescription` -- is in iOS 27.2 developer beta as of 2026-09-22 and must stay out of shipping code (`// beta: verify against the installed SDK` if you prototype it). The priming guidance above is unchanged; write the purpose string well either way.
+**Tracking (ATT)** is the strictest of the six: the dialog is silently dropped unless the app is `.active`, so fire it after a short delay once foregrounded, never during launch or a transition animation; check `trackingAuthorizationStatus == .notDetermined` before every call, since a second call after any decision is a no-op; and reading `ASIdentifierManager.shared().advertisingIdentifier` before authorization returns an all-zero UUID. Gating a feature or offering a reward for allowing tracking is Guideline 5.1.1(iv) and an automatic rejection. iOS 27.2 adds an expanded prompt for the EU: `requestTrackingAuthorization(preferExpandedInterface:additionalInformationAction:completionHandler:)`, with a Markdown purpose string in `NSUserTrackingMarkdownUsageDescription` and an optional "Additional Information" button. Outside the EU it behaves as the older call, and in France, Germany, Italy, Poland and Romania the expanded form appears whatever you pass. In eligible regions the system may ask again after an earlier decision, so this call needs no `.notDetermined` check: without a new prompt it returns the earlier decision. The priming guidance above is unchanged.
 
 ## Age assurance and parental consent
 
@@ -285,7 +285,7 @@ Onboarding sheets and covers inherit Liquid Glass materials on iOS 26 and later 
 | `AppStore.ageRatingCode` | iOS 26.2 |
 | PermissionKit `AskCenter.ask(_:in:)` | iOS 26.0 (`SignificantAppUpdateTopic` 26.2) |
 | `askSignificantChangePermission(for:permissionFlow:in:)`, `PermissionFlow`, `PermissionResult` | iOS 27.0 |
-| Expanded ATT prompt + `NSUserTrackingMarkdownUsageDescription` | iOS 27.2 developer beta -- not shippable |
+| Expanded ATT prompt + `NSUserTrackingMarkdownUsageDescription` | iOS 27.2 |
 | TipKit, `requestReview`, `ContentUnavailableView` | Unchanged in iOS 27 |
 
 ## Severity guide

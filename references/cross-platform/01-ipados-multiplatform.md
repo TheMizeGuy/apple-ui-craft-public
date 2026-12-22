@@ -1,7 +1,7 @@
 # iPadOS + Multiplatform Craft
 
 > Owner: `references/cross-platform/01-ipados-multiplatform.md` owns iPadOS windowing/multitasking, pointer + hardware-keyboard craft, and the cross-platform "adapt, don't port" strategy, per the ARCHITECTURE ownership map. Adaptive LAYOUT techniques (stack-vs-grid switching, breakpoints) live in `references/design/08-adaptive-layout-ipad.md`. Base `NavigationSplitView` mechanics, modal presentation, and the App Intents-driven Context Menu/Transferable/`.keyboardShortcut` patterns are owned elsewhere -- cited below, not restated. Per-platform deep dives for watchOS, tvOS, macOS Catalyst, and visionOS live in `references/cross-platform/02-watchos.md`, `03-tvos.md`, `04-macos-catalyst.md`, and `05-visionos.md`.
-> Floors: `sidebarAdaptable` `TabView` + `TabSection`/`.customizationID` = iOS 18.0+. `navigationSplitViewColumnWidth(min:ideal:max:)` = iOS 16.0+ (see `references/_scaffolding/version-floor-registry.md#ios-160` -- do not over-gate to 17). `backgroundExtensionEffect()` = iOS 26.0+. `hoverEffect(_:)` = iOS/iPadOS 13.4+. `preferredWindowingControlStyle(for:)` and `containerCornerOffset(_:sizeToFit:)` = iOS/iPadOS 26.0+. iOS/iPadOS 27.0: `toolbarMinimizationBehavior(_:for:)`, `ToolbarOverflowMenu`, `topBarPinnedTrailing`, `TabRole.prominent`, `presentationPlacement(_:)`, `reorderable()` + `reorderContainer(for:isEnabled:move:)`, `ExternalNonInteractiveAccessory`, `GestureInputKinds` and the `inputKinds:` gesture initializers; `visibilityPriority(_:)` is iOS/iPadOS 27.0 but **macOS 26.1**. Apple Pencil: `onPencilSqueeze` / `onPencilDoubleTap` / `preferredPencilSqueezeAction` / `preferredPencilDoubleTapAction` = iOS/iPadOS 17.5+; `UICanvasFeedbackGenerator` = iOS/iPadOS 17.5+; `PKCanvasView` / `PKToolPicker` = iOS 13.0+ (`drawingPolicy` and `PKToolPicker.init()` = iOS 14.0+); `UIScribbleInteraction` = iOS 14.0+. The iPhone Duo surface (`ArrangementView`, `ReservedRegion`, `DeviceHinge`, the vertical-bar modifiers, `CameraCaptureAccessory`) is **iOS/iPadOS 27.1 and still beta** -- it is the one quarantined area on this page.
+> Floors: `sidebarAdaptable` `TabView` + `TabSection`/`.customizationID` = iOS 18.0+. `navigationSplitViewColumnWidth(min:ideal:max:)` = iOS 16.0+ (see `references/_scaffolding/version-floor-registry.md#ios-160` -- do not over-gate to 17). `backgroundExtensionEffect()` = iOS 26.0+. `hoverEffect(_:)` = iOS/iPadOS 13.4+. `preferredWindowingControlStyle(for:)` and `containerCornerOffset(_:sizeToFit:)` = iOS/iPadOS 26.0+. iOS/iPadOS 27.0: `toolbarMinimizationBehavior(_:for:)`, `ToolbarOverflowMenu`, `topBarPinnedTrailing`, `TabRole.prominent`, `presentationPlacement(_:)`, `reorderable()` + `reorderContainer(for:isEnabled:move:)`, `ExternalNonInteractiveAccessory`, `GestureInputKinds` and the `inputKinds:` gesture initializers; `visibilityPriority(_:)` is iOS/iPadOS 27.0 but **macOS 26.1**. Apple Pencil: `onPencilSqueeze` / `onPencilDoubleTap` / `preferredPencilSqueezeAction` / `preferredPencilDoubleTapAction` = iOS/iPadOS 17.5+; `UICanvasFeedbackGenerator` = iOS/iPadOS 17.5+; `PKCanvasView` / `PKToolPicker` = iOS 13.0+ (`drawingPolicy` and `PKToolPicker.init()` = iOS 14.0+); `UIScribbleInteraction` = iOS 14.0+. The iPhone Duo surface (`ArrangementView`, `ReservedRegion`, `DeviceHinge`, the vertical-bar modifiers, `CameraCaptureAccessory`) is 27.1; `CameraCaptureAccessory` is iOS/iPadOS only.
 
 An iPad app that merely stretches its iPhone layout to fill the screen is the universal tell of a port. The Apple way reshapes navigation into a sidebar, gives the pointer real hover feedback, wires the hardware keyboard as a first-class input, and treats multi-window as the default rather than an edge case -- while keeping ONE model layer and one `AppIntent`/WidgetKit surface underneath. The most common craft failure isn't a missing feature; it's gating layout decisions on `UIDevice.current.userInterfaceIdiom` or `UIScreen.main.bounds` instead of `horizontalSizeClass`, which puts the wrong shape on screen the moment the user opens Split View or a narrow Stage Manager tile.
 
@@ -131,7 +131,7 @@ ContentView()
 // UIKit: UIViewController.registerSceneAccessory(_:) with a UISceneAccessory.externalNonInteractive instance.
 ```
 
-Scene accessories are the general pattern, not a one-off -- the iPhone Duo's outer-display camera preview uses the same mechanism (`CameraCaptureAccessory`, 27.1 beta, below). Below iOS 27 the automatic external-display scene still works for apps built with earlier SDKs, so this is an SDK-linked check, not a deployment-target one.
+Scene accessories are the general pattern, not a one-off -- the iPhone Duo's outer-display camera preview uses the same mechanism (`CameraCaptureAccessory`, 27.1, below). Below iOS 27 the automatic external-display scene still works for apps built with earlier SDKs, so this is an SDK-linked check, not a deployment-target one.
 
 ## Bars, menus, and presentation at every window size
 
@@ -217,31 +217,31 @@ One deprecation with a UI shape: **`canOpenURL:` is deprecated in iOS 27.** Appl
 
 Document-based apps get the same turnover on iPad as on Mac: `FileDocument` and `ReferenceFileDocument` are deprecated in favour of `ReadableDocument` / `WritableDocument` / `Document` (27.0). `references/cross-platform/04-macos-catalyst.md` owns that migration.
 
-## iPhone Duo (iOS 27.1, still in beta)
+## iPhone Duo (iOS 27.1)
 
-> **The one quarantined area on this page.** Apple's symbol metadata reports every API in this section as `beta` at iOS/iPadOS 27.1 as of 2026-09-22; none of it is in the 27.0 SDK that shipped on 2026-09-14. The HIG guidance below is live and final -- "Designing for iPhone Duo" published 2026-09-09, and the device ships 2026-10-23. Design against the guidance now; keep every symbol behind `#available(iOS 27.1, *)` and verify signatures against the shipping SDK before relying on them, and do not make any of them a primary example.
+> The APIs in the table below are iOS 27.1, so they sit behind `#available(iOS 27.1, *)`; a 27.0 check does not satisfy them. The guidance is the HIG page "Designing for iPhone Duo".
 
 The design guidance carries the load, and its first claim is the important one: **this is not a new platform.** You are still designing for iPhone, and the Designing for iOS patterns still apply in full. A compact-width layout for the outer display plus a regular-width layout for the inner display covers every pose -- folded like a book, laid flat, standing on an edge. Apple is explicit that per-pose design is the wrong instinct: "Don't reinvent your app when it resizes; allow the existing layout to expand based on the available space instead." An app that already uses `NavigationSplitView`, standard toolbars and size classes gets the vertical-bar layout for free, and a split view collapses to one pane on the outer display exactly as it does at compact width anywhere else.
 
 What is genuinely new is **where the controls live**. On the outer display, and on the inner display in landscape, the system moves the Dynamic Island, the status bar, the toolbar (including navigation buttons) and the tab bar to one side, to maximise vertical space for content; the exception is the inner display in portrait, which keeps standard horizontal bars. In Split View multitasking each app places its controls along its own outer edge, so the left app has controls on the left. Apple's instruction is blunt: "In general, don't override the default bar placement."
 
-Three authoring rules fall out of it, and all three are things to fix *today* in an ordinary iPhone app:
+Three authoring rules fall out of it, and all three apply to an ordinary iPhone app too:
 
 - **Every toolbar item needs both a title and an SF Symbol.** The system uses the symbol when it presents an item vertically; an item with a title and no icon is not presented vertically at all, and neither is an item built from a custom view.
 - **Group with `ToolbarItemGroup` / `UIBarButtonItemGroup`, not manual spacers.** Groups space themselves and adapt as available space changes; hand-placed `Spacer()`s do not.
 - **Keep text-based buttons to a minimum.** A label containing text stays in a horizontal bar, so prefer a symbol wherever one works. And extend a hero or background image *under* the vertical bar with `backgroundExtensionEffect()` (SwiftUI) or `UIBackgroundExtensionView` (UIKit) rather than insetting content away from it.
 
-Presentation containers behave differently from each other, which matters for review: **inspectors** always present bars horizontally; a **split view** shows bars horizontally for the sidebar or content column and vertically for the detail column; **sheets** on the outer display present bars vertically by default, and on the inner display follow their placement -- horizontal for `.center` or `.leading`, vertical for `.trailing`. That makes `presentationPlacement(_:)` (27.0, shipping) a layout decision rather than a cosmetic one. If your bars are *not* presenting vertically, the usual cause is hand-rolled chrome: put `.toolbar(content:)` on a `NavigationStack` or `NavigationSplitView` (SwiftUI), or set toolbar items on a view controller inside a navigation controller (UIKit), instead of building a bar out of `UIToolbar` / `UINavigationBar` / `UITabBar`.
+Presentation containers behave differently from each other, which matters for review: **inspectors** always present bars horizontally; a **split view** shows bars horizontally for the sidebar or content column and vertically for the detail column; **sheets** on the outer display present bars vertically by default, and on the inner display follow their placement -- horizontal for `.center` or `.leading`, vertical for `.trailing`. That makes `presentationPlacement(_:)` (27.0) a layout decision rather than a cosmetic one. If your bars are *not* presenting vertically, the usual cause is hand-rolled chrome: put `.toolbar(content:)` on a `NavigationStack` or `NavigationSplitView` (SwiftUI), or set toolbar items on a view controller inside a navigation controller (UIKit), instead of building a bar out of `UIToolbar` / `UINavigationBar` / `UITabBar`.
 
-The 27.1 beta API surface, in the order you would reach for it:
+The 27.1 API surface, in the order you would reach for it:
 
 | Symbol | What it does | Floor |
 |---|---|---|
-| `ArrangementView<Primary, Secondary>` + `arrangementViewStyle(_:)` (`.split` / `.overlay`) | Adaptive two-content container that reorganises by size, orientation and reserved regions. UIKit: `UIArrangementViewController` | iOS/iPadOS 27.1 beta |
-| `ReservedRegion` + `GeometryProxy.reservedRegions(kind:options:layoutDirectionBehavior:)` | Queries hardware-claimed areas: `.occlusion` (a camera) and `.division` (the fold). UIKit: `UIView.reservedRegions(kind:options:)` | iOS/iPadOS 27.1 beta |
-| `onHingeChange(isEnabled:_:)`, `DeviceHinge`, `DeviceHingeContext` | Hinge angle and status (`.closed` / `.partiallyOpen` / `.fullyOpen`). UIKit: `UIHingeInteraction` | iOS/iPadOS 27.1 beta |
-| `toolbarVerticalEdge`, `toolbarVerticalBehavior(_:)`, `axisBehavior(_:)`, `toolbarVerticalCompressionBehavior(_:)` | Read and opt out of vertical bar placement, per view and per item | iOS/iPadOS 27.1 beta |
-| `CameraCaptureAccessory` | Outer-display content while the device is open, the app is foreground and a capture session is running | iOS/iPadOS 27.1 beta |
+| `ArrangementView<Primary, Secondary>` + `arrangementViewStyle(_:)` (`.split` / `.overlay`) | Adaptive two-content container that reorganises by size, orientation and reserved regions. UIKit: `UIArrangementViewController` | 27.1 on every platform; UIKit on iOS, tvOS and visionOS |
+| `ReservedRegion` + `GeometryProxy.reservedRegions(kind:options:layoutDirectionBehavior:)` | Queries hardware-claimed areas: `.occlusion` (a camera) and `.division` (the fold). UIKit: `UIView.reservedRegions(kind:options:)` | 27.1 on every platform; UIKit on iOS, tvOS and visionOS |
+| `onHingeChange(isEnabled:_:)`, `DeviceHinge`, `DeviceHingeContext` | Hinge angle and status (`.closed` / `.partiallyOpen` / `.fullyOpen`). UIKit: `UIHingeInteraction` | 27.1 on every platform; UIKit on iOS, tvOS and visionOS |
+| `toolbarVerticalEdge`, `toolbarVerticalBehavior(_:)`, `axisBehavior(_:)`, `toolbarVerticalCompressionBehavior(_:)` | Read and opt out of vertical bar placement, per view and per item | 27.1 on every platform; only iOS, iPadOS and Catalyst have the cases that move a bar |
+| `CameraCaptureAccessory` | Outer-display content while the device is open, the app is foreground and a capture session is running | iOS/iPadOS 27.1 |
 
 Three judgements about that surface. **`ArrangementView` is a layout container, not a navigation one** -- Apple says to keep navigation split views and tab views *around* an arrangement view rather than inside it, and never to nest one inside a navigation split view, list or scroll view where part of the content could become unreachable. The adoption signal is mechanical: an `HStack`/`VStack` pair maps to `.split`, a `ZStack` pair maps to `.overlay`.
 
@@ -250,7 +250,7 @@ Three judgements about that surface. **`ArrangementView` is a layout container, 
 **Hinge angle is the wrong default tool.** `DeviceHingeContext.hinge` is optional and nil on every non-foldable device, so any hinge-driven UI needs a real non-foldable path -- Apple's own sample falls back to a `ContentUnavailableView`. Layout comes from size classes, arrangements and reserved regions; reserve `onHingeChange` for genuinely pose-specific behavior, such as a camera app switching to tabletop framing. A review should flag any layout branch driven by hinge angle.
 
 ```swift
-// 27.1 beta -- gated, non-primary, and with the real non-foldable path first.
+// 27.1 -- gated, with the real non-foldable path first.
 struct CaptureScreen: View {
     @State private var pose: CapturePose = .handheld
 
@@ -264,7 +264,7 @@ private struct HingeAwareness: ViewModifier {
     @Binding var pose: CapturePose
 
     func body(content: Content) -> some View {
-        if #available(iOS 27.1, *) {                    // verify against the shipping 27.1 SDK
+        if #available(iOS 27.1, *) {
             content.onHingeChange { _, new in
                 guard let hinge = new.hinge else { return }   // nil on every non-Duo device
                 pose = (hinge.status == .partiallyOpen) ? .tabletop : .handheld
@@ -276,7 +276,7 @@ private struct HingeAwareness: ViewModifier {
 }
 ```
 
-One build-setting trap worth catching before October: **built with Xcode 26 or earlier, an app does not extend under the status bar and camera** on the Duo. Rebuilding on Xcode 27 is the fix.
+One build-setting trap: **built with Xcode 26 or earlier, an app does not extend under the status bar and camera** on the Duo. Rebuilding on Xcode 27 is the fix.
 
 ## Pointer and hover
 

@@ -236,7 +236,7 @@ Redacted skeleton rows must be `.disabled(true)` (or `.allowsHitTesting(false)`)
 
 ## Severity guide
 
-CRITICAL: a redacted skeleton left tappable/navigable, or a background refresh failure that wipes content already on screen. HIGH: `ContentUnavailableView.search` mis-gated to iOS 18 (an unshippable `#available` wall for no reason), or one generic error message across offline/server/unknown causes. MEDIUM: `.refreshable`'s self-cancel trap shipping unfixed, or a shimmer effect with no Reduce Motion gate. LOW: an empty-state action button missing `.controlSize(.large)`.
+CRITICAL: a background refresh failure that wipes content already on screen. HIGH: a redacted skeleton left tappable or read as content, `ContentUnavailableView.search` mis-gated to iOS 18 (an unshippable `#available` wall for no reason), or one generic error message across offline/server/unknown causes. MEDIUM: `.refreshable`'s self-cancel trap shipping unfixed. An ungated shimmer is graded by `references/accessibility/05-motion-accessibility.md#severity-guide`. LOW: an empty-state action button missing `.controlSize(.large)`.
 
 ## See also
 

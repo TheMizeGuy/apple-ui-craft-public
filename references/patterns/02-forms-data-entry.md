@@ -257,7 +257,7 @@ One sizing note for a form presented in a sheet: in apps built with the 27.0 SDK
 
 ## Severity guide
 
-CRITICAL: a numeric-keyboard field with no dismiss affordance traps the user with no way forward. HIGH: a `Picker` tag-type mismatch that silently shows no selection in a shipping form. MEDIUM: validating on every keystroke, or a growing `TextField` with no `reservesSpace` causing layout jump. LOW: a read-only row built as `HStack` instead of `LabeledContent`.
+HIGH: a numeric-keyboard field with no dismiss affordance, which traps the user; a `Picker` tag-type mismatch that silently shows no selection in a shipping form. MEDIUM: validating on every keystroke, or a growing `TextField` with no `reservesSpace` causing layout jump. LOW: a read-only row built as `HStack` instead of `LabeledContent`.
 
 ## See also
 

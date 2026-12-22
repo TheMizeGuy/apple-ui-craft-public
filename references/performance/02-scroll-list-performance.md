@@ -269,16 +269,18 @@ extension ViewController: UICollectionViewDataSourcePrefetching {
 
 | Strategy | Performance |
 |---|---|
-| Absolute heights (`.frame(height: 60)`) | Fastest |
+| Absolute heights (`.frame(height: rowHeight)`) | Fastest |
 | Estimated heights | Fast |
 | Self-sizing (no height set) | Slower (requires layout pass) |
 
-For uniform lists, set absolute heights:
+For uniform lists of one-line rows, set one height that scales with type, so that nothing clips at accessibility sizes:
 
 ```swift
+@ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 60
+
 List(items) { item in
     ItemRow(item: item)
-        .frame(height: 60)   // the absolute height -- without it the row self-sizes
+        .frame(height: rowHeight)   // the absolute height -- without it the row self-sizes
         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
 }
 ```

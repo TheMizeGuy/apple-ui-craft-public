@@ -1,7 +1,7 @@
 # Adaptive Layout
 
 > Owner: `references/design/08-adaptive-layout-ipad.md` owns the adaptive-layout construction toolkit -- `ViewThatFits`, `AnyLayout`, size-class-driven shape switching, and `containerRelativeFrame` -- the mechanics that answer both Dynamic-Type-driven reflow and size-class-driven reflow. `references/accessibility/02-dynamic-type-adaptation.md` owns Dynamic Type scale fundamentals (the 12 sizes, reading/scaling fonts and custom dimensions); cite it for the type-size vocabulary, not restated here. `references/cross-platform/01-ipados-multiplatform.md` owns the concrete iPad top-level shape decision (`NavigationSplitView` vs `sidebarAdaptable` `TabView`), pointer/hover, and windowing -- cite it, don't duplicate. Base `NavigationSplitView` two/three-column mechanics and `columnVisibility` live in `references/design/07-navigation-patterns.md#navigationsplitview-ios-16`.
-> Floors: `AnyLayout`/`ViewThatFits` iOS 16.0+; `containerRelativeFrame` iOS 17.0+; `lineLimit(_:reservesSpace:)` iOS 16.0+; `dynamicTypeSize`/`isAccessibilitySize` iOS 15.0+; `presentationPlacement(_:)` iOS 27.0+ (cases `.center`/`.leading`/`.trailing` iOS/iPadOS/Mac Catalyst only). `ArrangementView`, `ReservedRegion` and the hinge APIs are iOS 27.1 and still carry Apple's beta flag -- see Foldable and continuously resizable surfaces.
+> Floors: `AnyLayout`/`ViewThatFits` iOS 16.0+; `containerRelativeFrame` iOS 17.0+; `lineLimit(_:reservesSpace:)` iOS 16.0+; `dynamicTypeSize`/`isAccessibilitySize` iOS 15.0+; `presentationPlacement(_:)` iOS 27.0+ (cases `.center`/`.leading`/`.trailing` iOS/iPadOS/Mac Catalyst only). `ArrangementView`, `ReservedRegion` and the hinge APIs are iOS 27.1 -- see Foldable and continuously resizable surfaces.
 
 An adaptive screen reshapes along two independent axes -- window/size-class and Dynamic Type -- and the tool you reach for depends on whether the CONTENT changes or only the ARRANGEMENT does. The most common craft failure is picking `ViewThatFits` or a manual `if/else` branch by habit instead of asking whether child state (focus, an in-flight animation, a `TextField` mid-edit) needs to survive the switch.
 
@@ -160,7 +160,7 @@ On a wide window, `.leading` or `.trailing` keeps a modal near its originating p
 
 ## Foldable and continuously resizable surfaces
 
-The HIG's "Designing for iPhone Duo" page is live now; the device ships 2026-10-23. Its central claim is that this is not a new platform -- "you're still designing for iPhone, and Designing for iOS patterns and best practices still apply" -- and the guidance is largely a restatement of discipline this file already teaches.
+The central claim of the HIG page "Designing for iPhone Duo" is that this is not a new platform -- "you're still designing for iPhone, and Designing for iOS patterns and best practices still apply" -- and the guidance is largely a restatement of discipline this file already teaches.
 
 What the anatomy actually is: two displays with a centre hinge, three reserved regions (the always-present outer camera, the inner camera while active, and the folding region that divides the inner display when partly open), and system chrome that moves to the SIDE on the wide, short outer display. The size-class strategy Apple states: "A compact width layout for the outer display and a regular width layout for the inner display give you the fundamentals for every pose. Don't reinvent your app when it resizes; allow the existing layout to expand based on the available space instead." A `NavigationSplitView` expands on the inner display and collapses to a single pane on the outer one, exactly as it already adapts between regular and compact elsewhere.
 
@@ -171,9 +171,9 @@ The layout rules worth carrying into review now, none of which need new API:
 - Keep functionality and control positions consistent across poses. "Supporting the device's various poses doesn't mean designing a custom layout for each one."
 - System components already adapt -- alerts, context menus, sheets and split views move themselves around the fold -- so custom layout is the only thing that needs help.
 
-### The 27.1 beta API layer
+### The 27.1 API layer
 
-Everything named below is **iOS 27.1 / iPadOS 27.1 and still carries Apple's beta flag as of 2026-09-22**. It is not in iOS 27.0, it exists on no other platform, and it belongs behind `#available(iOS 27.1, *)` with a `// beta: verify against the installed SDK` note -- never in a primary example. Standard size-class and safe-area layout is the entry ticket; this is the refinement layer.
+Everything named below is iOS 27.1, so it sits behind `#available(iOS 27.1, *)` with a real path for older versions. Standard size-class and safe-area layout is the entry ticket; this is the refinement layer.
 
 | Surface | What it does | Hard rule |
 |---|---|---|
@@ -211,14 +211,14 @@ This file's motion surface is limited to layout switching -- `AnyLayout` axis fl
 | Gating layout shape on `UIDevice.current.userInterfaceIdiom` or `UIScreen.main.bounds` | Wrong shape in Split View/Stage Manager/multi-window; bounds ignore the actual window, and under the iOS 27 SDK they stay fixed while the window resizes -- wrong even in a portrait-locked app | `horizontalSizeClass` for chrome, real geometry for internal arrangement |
 | `UIRequiresFullScreen` or a portrait-only declaration used to avoid resizing | Neither gates continuous resizability under the iOS 27 SDK; `UIRequiresFullScreen` only changes resize delivery to discrete steps | Make the layout hold across the width range |
 | `ArrangementView` wrapping a `NavigationStack` or `NavigationSplitView` | It lays out content and does not navigate; nesting navigation inside it can strand part of the view | Navigation containers go *around* the arrangement view |
-| `#available(iOS 27, *)` on `ArrangementView` / `ReservedRegion` / hinge APIs | Those are iOS 27.1 and still beta -- a 27.0 check does not satisfy them, so the call site fails to compile ("only available in iOS 27.1 or newer") | `#available(iOS 27.1, *)`, kept out of primary examples |
+| `#available(iOS 27, *)` on `ArrangementView` / `ReservedRegion` / hinge APIs | Those are iOS 27.1 -- a 27.0 check does not satisfy them, so the call site fails to compile ("only available in iOS 27.1 or newer") | `#available(iOS 27.1, *)` with a fallback beside it |
 | `.minimumScaleFactor(0.5)` as a general AX-overflow fix | Silently shrinks text back toward default, defeating the user's chosen size | Reflow/wrap first; reserve scale-factor for a genuinely fixed single-line container |
 | Fixed 2-3 column `LazyVGrid` with no AX branch | Columns clip or crush content at AX3+ | Branch column count on `isAccessibilitySize`, or use `.adaptive(minimum:)` with a `@ScaledMetric` minimum |
 | Plain `.lineLimit(2)` on a list row title | Row heights differ by content length → visible jitter | `.lineLimit(2, reservesSpace: true)` |
 
 ## Severity guide
 
-CRITICAL: a layout that clips or truncates essential content at AX5 with no reflow path. HIGH: focus/edit state lost mid-interaction because a stateful child was branched with `if/else` instead of `AnyLayout`; a 27.1-beta foldable API shipped as a primary example or gated at `iOS 27`. MEDIUM: layout shape gated on device idiom or `UIScreen.main.bounds` instead of size class -- including in a portrait-locked app, since the iOS 27 SDK resizes it anyway. LOW: `ViewThatFits` reached for where `AnyLayout` was the correct, cheaper tool. NIT: a list row missing `reservesSpace: true` causing minor row-height jitter.
+CRITICAL: a layout that clips or truncates essential content at AX5 with no reflow path. HIGH: focus/edit state lost mid-interaction because a stateful child was branched with `if/else` instead of `AnyLayout`; a 27.1 foldable API gated at `iOS 27`, or used with no path for a device without a fold. MEDIUM: layout shape gated on device idiom or `UIScreen.main.bounds` instead of size class -- including in a portrait-locked app, since the iOS 27 SDK resizes it anyway. LOW: `ViewThatFits` reached for where `AnyLayout` was the correct, cheaper tool. NIT: a list row missing `reservesSpace: true` causing minor row-height jitter.
 
 ## See also
 

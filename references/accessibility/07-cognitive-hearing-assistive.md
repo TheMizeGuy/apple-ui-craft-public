@@ -1,7 +1,7 @@
 # Cognitive, Hearing, and Assistive-Technology Accessibility
 
 > Owner: `references/accessibility/07-cognitive-hearing-assistive.md` owns cognitive accessibility (AssistiveAccess, plain language, timing), Braille, Voice Control custom vocabulary, Full Keyboard Access, and hearing/audio accessibility (captions, Sound Recognition, mono audio). `references/accessibility/04-motor-interaction.md#switch-control` and `#voice-control` own the motor/physical-input baseline (testing protocol, `accessibilityInputLabels` basics) -- this file adds depth those sections don't cover.
-> Floors: cite `references/_scaffolding/version-floor-registry.md` for anything version-gated. Headline floors stated inline below. iOS 27.0 additions in this file: `MACaptionAppearanceDomain.videoConferencing` (not watchOS) and AVKit's `AVPlaybackUserInterfaceMediaSelectionControllable` (iOS / iPadOS / Mac Catalyst only). `AVMediaCharacteristic.signLanguageInterpretationForAccessibility` is iOS 27.1 and still marked Beta by Apple -- the one symbol here that stays out of shipping code.
+> Floors: cite `references/_scaffolding/version-floor-registry.md` for anything version-gated. Headline floors stated inline below. iOS 27.0 additions in this file: `MACaptionAppearanceDomain.videoConferencing` (not watchOS) and AVKit's `AVPlaybackUserInterfaceMediaSelectionControllable` (iOS / iPadOS / Mac Catalyst only). `AVMediaCharacteristic.signLanguageInterpretationForAccessibility` is iOS 27.1.
 
 Cognitive and hearing accessibility have no single API to flip on -- they are a design discipline plus a handful of SwiftUI/UIKit/C hooks that only work when wired correctly. This file makes an agent able to ship the `AssistiveAccess` scene without mis-gating it, make custom UI reachable by Voice Control/Switch Control/Full Keyboard Access with one interaction contract, keep Braille users from panning cell-by-cell through a wall of prose, and honor a user's caption style and hearing preferences in a custom video player. The single most common defect: conflating the `AssistiveAccess` **scene** (iOS 26) with the `accessibilityAssistiveAccessEnabled` **environment value** (iOS 18) -- they shipped one WWDC apart, with version numbers that jumped because iOS moved to year-based naming.
 
@@ -311,7 +311,7 @@ final class StreamPlayer: AVPlaybackUserInterfaceMediaSelectionControllable {
 
 `AVPlaybackUserInterfaceContentMetadata` gained a `subtitle` property and a matching initializer in the same release. On iOS 27 a hand-rolled subtitle picker inside a custom player is a finding with a named replacement; below iOS 27 it remains the only option, and the app owns every accessibility obligation it carries.
 
-A sign-language characteristic is coming but is not here yet: `AVMediaCharacteristic.signLanguageInterpretationForAccessibility` is **iOS 27.1, still marked Beta in Apple's documentation** and absent from the shipping 27.0 SDK. Do not put it in a primary example or ship it ungated. Until it lands, a sign-language track can only be surfaced through app-specific UI.
+`AVMediaCharacteristic.signLanguageInterpretationForAccessibility` (iOS 27.1) marks a track or a selection option as a sign-language interpretation, so a custom player can offer it by name behind `#available(iOS 27.1, *)`. Below that floor, a sign-language track can only be surfaced through app-specific UI.
 
 Apps that author or transcode captions rather than consume them have an iOS 27.0 deprecation to absorb: `AVAssetReaderOutputCaptionAdaptor` (use `AVAssetReader.outputCaptionProvider(for:validationDelegate:)`), `AVAssetWriterInputCaptionAdaptor` (use `AVAssetWriter.inputCaptionReceiver(for:)`), and `AVRenderedCaptionImage.pixelBuffer` (use `readOnlyPixelBuffer`). All three shipped in iOS 18 and were deprecated one release later.
 
@@ -380,7 +380,7 @@ if #available(iOS 26.4, *) {
 }
 ```
 
-`accessibilityAssistiveAccessEnabled` (iOS 18), `accessibilityCustomContent`/`accessibilityHeading` (iOS 15), `focusable(interactions:)`/`onKeyPress` (iOS 17), `accessibilityRespondsToUserInteraction`/`accessibilityInputLabels` (iOS 14), and every `MediaAccessibility`/`UIAccessibility` hearing flag except `isVideoAutoplayEnabled` (iOS 13) sit below the 18/26 deployment floor -- no gating needed on those. What needs `#available`: the `AssistiveAccess` scene (iOS 26.0), the `captionStyles` deep link (iOS 26.4), and the iOS 27.0 additions -- `MACaptionAppearanceDomain.videoConferencing` and `AVPlaybackUserInterfaceMediaSelectionControllable` (the latter iOS / iPadOS / Mac Catalyst only). `AVMediaCharacteristic.signLanguageInterpretationForAccessibility` is iOS 27.1 and still marked Beta: keep it out of shipping code entirely rather than gating it.
+`accessibilityAssistiveAccessEnabled` (iOS 18), `accessibilityCustomContent`/`accessibilityHeading` (iOS 15), `focusable(interactions:)`/`onKeyPress` (iOS 17), `accessibilityRespondsToUserInteraction`/`accessibilityInputLabels` (iOS 14), and every `MediaAccessibility`/`UIAccessibility` hearing flag except `isVideoAutoplayEnabled` (iOS 13) sit below the 18/26 deployment floor -- no gating needed on those. What needs `#available`: the `AssistiveAccess` scene (iOS 26.0), the `captionStyles` deep link (iOS 26.4), and the iOS 27.0 additions -- `MACaptionAppearanceDomain.videoConferencing` and `AVPlaybackUserInterfaceMediaSelectionControllable` (the latter iOS / iPadOS / Mac Catalyst only). `AVMediaCharacteristic.signLanguageInterpretationForAccessibility` needs `#available(iOS 27.1, *)`.
 
 ## Anti-patterns
 
@@ -400,7 +400,7 @@ if #available(iOS 26.4, *) {
 | Adding the `AssistiveAccess` scene to an app-delegate-life-cycle UIKit app | The scene cannot attach; on iOS 27 the app does not launch at all | Migrate to the scene-based life cycle first |
 | Counting system generated subtitles as the app's captions | No attribution, no non-dialog sound, and not something the app provides, so not a basis for a Captions Nutrition Label claim | Ship a real caption track (or transcripts for audio-only content) |
 | Hand-rolled subtitle picker in a custom player on iOS 27 | Loses system caption styling, localized language names and VoiceOver semantics | `AVPlaybackUserInterfaceMediaSelectionControllable` (iOS/iPadOS/Catalyst 27) |
-| `AVMediaCharacteristic.signLanguageInterpretationForAccessibility` in shipping code | iOS 27.1, still marked Beta; absent from the 27.0 SDK | Wait for it to ship; app-specific UI until then |
+| `AVMediaCharacteristic.signLanguageInterpretationForAccessibility` behind an iOS 27 check | It is iOS 27.1, so the call does not compile | `#available(iOS 27.1, *)`, with app-specific UI below it |
 
 ## Severity guide
 

@@ -240,7 +240,7 @@ Two rules, both reviewable:
 
 **This is a breaking change in disguise.** In apps built with the iOS 27.0 SDK, `windowExternalDisplayNonInteractive` scenes are no longer offered automatically. An app that put a presentation view, a slideshow or a second-screen readout on an external display loses it on recompile unless it registers a scene accessory. The `UISceneSession.Role` constant itself is not deprecated -- the system simply stops handing out the scene unprompted. It only reproduces with hardware attached, so it belongs on the "verify on a real external display" list rather than a code read.
 
-The camera-capture accessory -- `UISceneAccessory.cameraCapture(sceneConfiguration:)`, the `windowCameraCaptureAccessory` role, and SwiftUI's `CameraCaptureAccessory` -- is **iOS 27.1 and still flagged beta in Apple's own symbol metadata**. Do not present it beside `ExternalNonInteractiveAccessory` as though both shipped, and do not recommend it in a review; add `// beta: verify against the installed SDK` to anything you prototype against it. The same applies to the iPhone Duo hinge surface (`onHingeChange(isEnabled:_:)`, `DeviceHinge`, `DeviceHingeContext`, `UIHingeInteraction`), also 27.1 beta. When it does ship, raw hinge angle is still the wrong default tool: `DeviceHingeContext.hinge` is optional and nil on every non-foldable device, so pose-driven UI needs a real non-foldable path, and size classes plus reserved regions do the layout job a custom per-pose layout should not.
+The camera-capture accessory -- `UISceneAccessory.cameraCapture(sceneConfiguration:)`, the `windowCameraCaptureAccessory` role, and SwiftUI's `CameraCaptureAccessory` -- is iOS 27.1, one minor above `ExternalNonInteractiveAccessory`, so the two need separate gates. The iPhone Duo hinge surface (`onHingeChange(isEnabled:_:)`, `DeviceHinge`, `DeviceHingeContext`, `UIHingeInteraction`) is 27.1 too. Raw hinge angle is the wrong default tool: `DeviceHingeContext.hinge` is optional and nil on every non-foldable device, so pose-driven UI needs a real non-foldable path, and size classes plus reserved regions do the layout job a custom per-pose layout should not.
 
 ## Confirming scene closure with unsaved work (iOS 27)
 
@@ -381,7 +381,7 @@ Three kinds of iOS 27 change live in this file, and they need different handling
 |---|---|---|
 | Runtime API, iOS 27.0 | Scene accessories, `closureConfirmation`, `displayLink(action:)`, `documentLaunchTitle`, `supportedInterfaceOrientations(for:)`, `systemPrefersReducedResourceUsage` | `#available(iOS 27, *)` with a real pre-27 branch; an iOS-27-minimum target drops the gate |
 | SDK-linked behavior | Mandatory scene life cycle, mandatory launch screen, `TabView` selection enforcement, resizability, external-display scenes, NaN status-bar reads | Nothing to gate. It fires on a recompile, at every deployment target. Fix the code |
-| Still beta at 27.1 | `CameraCaptureAccessory` / `UISceneAccessory.cameraCapture`, the iPhone Duo hinge APIs | Keep out of shipping code; mark any prototype `// beta: verify against the installed SDK` |
+| iOS 27.1 | `CameraCaptureAccessory` / `UISceneAccessory.cameraCapture`, the iPhone Duo hinge APIs | `#available(iOS 27.1, *)`; a 27.0 check does not satisfy them |
 
 ## Accessibility contract
 

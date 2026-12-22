@@ -4,12 +4,12 @@ Users have varying motor abilities. Tremors, limited mobility, single-hand use, 
 
 ## Touch targets
 
-**44 x 44 pt minimum.** This is Apple's hard rule -- no exceptions. WCAG cites two different levels here; don't conflate them: **2.5.8 Target Size (Minimum)** is Level AA and requires only 24 CSS px (WCAG 2.2); **2.5.5 Target Size (Enhanced)** is Level AAA and is the one that asks for 44 CSS px, but AAA criteria are aspirational, not baseline-required. Apple's 44pt is its own hard rule independent of which WCAG level you target -- ship 44pt regardless.
+**Ship 44 x 44 pt.** It is Apple's default control size on iOS and the hit region its button guidance asks for; the HIG's accessibility page gives 28 x 28 pt as the minimum. Between the two is a quality gap, and under 28 a target people miss. WCAG cites two other numbers; don't conflate them: **2.5.8 Target Size (Minimum)** is Level AA and requires only 24 CSS px (WCAG 2.2); **2.5.5 Target Size (Enhanced)** is Level AAA and is the one that asks for 44 CSS px, but AAA criteria are aspirational, not baseline-required. Apple's numbers stand on their own, whichever WCAG level you target.
 
-| Surface | Minimum size |
+| Surface | Size |
 |---|---|
 | Buttons | 44x44pt |
-| List row tap area | 44x44pt minimum height |
+| List row tap area | 44pt high |
 | Toggle switches | 44x44pt frame |
 | Navigation back button | 44x44pt frame |
 | Tab bar items | 44x44pt frame |
@@ -310,7 +310,7 @@ Button("Delete") {
 
 | Mistake | Problem | Fix |
 |---|---|---|
-| Touch targets < 44pt | Inaccessible | `.frame(minWidth: 44, minHeight: 44)` or `.contentShape(Rectangle())` extension |
+| Touch targets < 44pt | Harder to hit; under 28pt people miss | `.frame(minWidth: 44, minHeight: 44)` or `.contentShape(Rectangle())` extension |
 | Tightly packed icons (e.g., 32pt + 4pt spacing) | Mis-taps | 44pt + 8pt spacing |
 | Swipe-to-delete only | No alternative | Add edit mode or context menu |
 | Missing keyboard shortcuts on iPad | No keyboard support | Add `.keyboardShortcut()` |

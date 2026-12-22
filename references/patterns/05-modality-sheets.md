@@ -335,7 +335,7 @@ Popovers are iPad's non-modal answer to a sheet -- they point at the control tha
 
 ## Severity guide
 
-CRITICAL: a required-data form with dismissal enabled silently discards user work. HIGH: `.fullScreenCover` used where a `.sheet` was expected, trapping the user. MEDIUM: missing `presentationDragIndicator` on a resizable sheet with no other resize affordance; `interactiveDismissDisabled` hardcoded `true` (or called with no argument) on a sheet with nothing to lose -- swipe-to-dismiss is dead and the in-sheet Done is the only exit (HIGH when no in-sheet Cancel or Done exists). LOW: haptic texture mismatch (e.g. `.selection` instead of `.impact` on a drag threshold).
+HIGH: a form whose swipe-down silently discards what was typed; `.fullScreenCover` used where a `.sheet` was expected, trapping the user. MEDIUM: missing `presentationDragIndicator` on a resizable sheet with no other resize affordance; `interactiveDismissDisabled` hardcoded `true` (or called with no argument) on a sheet with nothing to lose -- swipe-to-dismiss is dead and the in-sheet Done is the only exit (HIGH when no in-sheet Cancel or Done exists). LOW: haptic texture mismatch (e.g. `.selection` instead of `.impact` on a drag threshold).
 
 ## See also
 

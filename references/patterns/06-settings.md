@@ -32,7 +32,7 @@ struct SettingsView: View {
 
 Group related rows into `Section`s -- two to six rows per section is the Settings-app rhythm; one giant flat section reads wrong. The current initializer is `Section(content:header:footer:)`, used with trailing-closure syntax `Section { … } header: { … } footer: { … }`; the header-first `Section(header:footer:content:)` ordering is soft-deprecated -- never emit it in new code.
 
-Write "soft-deprecated; use `<replacement>`" with no version range for this class of symbol. Apple stamps an unversioned soft deprecation with whatever SDK built the docs, so the number moves (it read 27.0 one archive ago and reads 27.2 now) and any range written into guidance is wrong by the next release. A genuine deprecation carries a `.0` stamp and a shipped release behind it.
+Write "soft-deprecated; use `<replacement>`" with no version range for this class of symbol. Apple stamps an unversioned soft deprecation with whatever SDK built the docs, so the number moves with each release and any range written into guidance is wrong by the next one. A genuine deprecation carries a `.0` stamp and a shipped release behind it.
 
 ### In-app vs. defer-to-system
 

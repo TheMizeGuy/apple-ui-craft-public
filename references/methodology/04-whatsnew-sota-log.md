@@ -1,7 +1,7 @@
 # What's New: iOS 26.0 -> iOS 27 Delta Log
 
-> Owner: `references/methodology/04-whatsnew-sota-log.md` owns the DATED narrative of what changed in iOS UI craft since Liquid Glass shipped -- why an API arrived when it did, what changed between WWDC and release, and what still sits in beta. `references/_scaffolding/version-floor-registry.md` owns the authoritative floor numbers themselves; this file cites them, never restates the matrices.
-> Floors: the shipping baseline as of this log's last update (2026-09-22) is **iOS 27.0**, released 2026-09-14 with Xcode 27 and Swift 6.4 alongside iPadOS, macOS 27 ("Golden Gate"), watchOS, tvOS and visionOS 27. iOS 27.1 (the iPhone Duo surface) and iOS 27.2 are in developer beta. Every floor named below is cited against `version-floor-registry.md`.
+> Owner: `references/methodology/04-whatsnew-sota-log.md` owns the DATED narrative of what changed in iOS UI craft since Liquid Glass shipped -- why an API arrived when it did, and what changed between WWDC and release. `references/_scaffolding/version-floor-registry.md` owns the authoritative floor numbers themselves; this file cites them, never restates the matrices.
+> Floors: as of this log's last update (2026-12-22), iOS 27.0 (2026-09-14, with Xcode 27 and Swift 6.4, beside iPadOS, macOS 27 "Golden Gate", watchOS, tvOS and visionOS 27), 27.1 (the iPhone Duo surface), 27.2 and 27.3 (Xcode 27.3) have shipped. Every floor named below is cited against `version-floor-registry.md`.
 
 An agent that only reads the per-API reference files can't tell "shipped last year" from "announced at WWDC, renamed before release." This log fills that gap: read it to answer "is this current," then go to the owning file for the API itself.
 
@@ -10,7 +10,7 @@ An agent that only reads the per-API reference files can't tell "shipped last ye
 - **Shipped** entries (iOS 26.0 through 27.0) are ordinary availability floors. Gate on the app's deployment target: an app that still supports iOS 26 wraps an iOS 27 call in `#available(iOS 27, *)` and ships the iOS 26 fallback beside it; an iOS-27-minimum app uses it directly.
 - **Toolchain** entries need Xcode 27 to compile and have no runtime gate (the `@State` macro, `ContentBuilder`, item and error alerts).
 - **Rebuild** entries change behavior the moment an app is built with the iOS 27 SDK, whatever its deployment target. A project moving to Xcode 27 checks these first.
-- **Beta** entries (iOS 27.1, 27.2) are symbols Apple's documentation still flags beta. They gate on their own minor, carry a `// beta: verify against the installed SDK` comment, and never lead an example.
+- **Point-release** entries (iOS 27.1 to 27.3) gate on their own minor: `#available(iOS 27, *)` does not satisfy a 27.1 symbol.
 
 ### Scope boundary
 
@@ -96,10 +96,12 @@ Offer-code redemption was rewritten (`presentOfferCodeRedeemSheet(from:options:)
 
 iPhone apps resize on iPad and in iPhone Mirroring; the iPadOS and macOS menu bars show fewer item images. macOS 27 ("Golden Gate") adds `NSRefreshController` and is the last release for Intel apps. tvOS 27 gets system Large Text, so Dynamic Type matters on the TV. visionOS 27 gains accessory widgets and still uses `glassBackgroundEffect`, not `glassEffect`. watchOS 27 deprecates `WKExtension` and gets Foundation Models. CarPlay adds a video category, a Now Playing mini player, map panels, and Voice Control and Search templates across most categories. Owners: `references/cross-platform/`.
 
-## iOS 27.1 and 27.2 -- developer beta
+## iOS 27.1 to 27.3
 
-- **27.1 -- iPhone Duo.** `ArrangementView`, `ReservedRegion`, `DeviceHinge` / `onHingeChange`, side-mounted toolbars (`toolbarVerticalEdge`), and a camera-capture scene accessory. Apple's SwiftUI updates page lists them under "September 2026", which reads like the shipped delta and is not. The HIG "Designing for iPhone Duo" page is already live, and its advice -- content that survives the hinge, bars on the outer display's side -- is design guidance you can act on now.
-- **27.2.** A general point release in beta. Apple's documentation stamps soft deprecations with the newest SDK, so `ContentSizeCategory`, the legacy `accessibility(label:)` family, `MKMapView`'s legacy configuration properties and `CLPlacemark` show "deprecated 27.2" -- read that as "prefer the replacement" (`DynamicTypeSize`, `accessibilityLabel(_:)`), not as a 27.2 change. `FileDocument` and `ReferenceFileDocument` carry the same soft-deprecation stamp (the iOS 27 release notes call `FileDocument` deprecated outright); new code conforms to `Document`.
+- **27.1 -- iPhone Duo.** `ArrangementView`, `ReservedRegion`, `DeviceHinge` / `onHingeChange`, side-mounted toolbars (`toolbarVerticalEdge`), and a camera-capture scene accessory. The HIG page "Designing for iPhone Duo" carries the design advice: content that survives the hinge, bars on the outer display's side.
+- **27.2.** `toolbarTitleAlignment(_:)`, and the expanded tracking prompt for the EU (`references/patterns/03-onboarding-tipkit.md`).
+- **27.3.** `toolbarContainerBehavior(_:)`, `scrollGestureAxisLock(_:)`, and `draggable(_:)` for `Identifiable` items, which keeps the dragged item's identity.
+- **Soft deprecations carry the newest SDK's number**, whichever that is: `ContentSizeCategory`, the legacy `accessibility(label:)` family, `MKMapView`'s legacy configuration properties and `CLPlacemark`. Read that as "prefer the replacement" (`DynamicTypeSize`, `accessibilityLabel(_:)`). `FileDocument` and `ReferenceFileDocument` carry the same stamp, and the iOS 27 release notes call `FileDocument` deprecated outright; new code conforms to `Document`.
 
 ## Renamed, pulled, or never real (WWDC26 -> release)
 
@@ -121,6 +123,7 @@ Apple spent five point releases (26.1-26.5) and then iOS 27's slider trading tra
 
 - 2026-07-03: this log and `references/methodology/03-apple-samples-teardown.md` were checked against Apple's HIG five-axis IA (Foundations / Patterns / Components / Inputs / Technologies) and the sample-code corpus (Landmarks, Backyard Birds, Destination Video, Fruta, Food Truck).
 - 2026-09-22: full iOS 27 pass. Floors and signatures re-verified against Apple's DocC symbol metadata (`introducedAt`, `beta`, `deprecatedAt`) and the iOS 27 and Xcode 27 release notes; every section of the library scored by a Jev confidence pass for staleness, iOS 27 coverage and HIG-topic coverage. Extend this note, don't replace it, on the next pass.
+- 2026-12-22: iOS 27.1 to 27.3 read from DocC and the iOS 27.3 SDK.
 
 ## Availability + fallbacks
 
@@ -144,7 +147,7 @@ if #available(iOS 27, *) {
 }
 ```
 
-Every iOS 27 API shown as a primary path in this library takes this shape when the deployment target is below 27: the gated branch plus a real iOS 26 fallback, never "left as an exercise." Toolchain entries need no branch. Beta entries never lead.
+Every iOS 27 API shown as a primary path in this library takes this shape when the deployment target is below 27: the gated branch plus a real iOS 26 fallback, never "left as an exercise." Toolchain entries need no branch. A symbol from a release still in beta never leads.
 
 ## Accessibility contract
 
@@ -155,7 +158,7 @@ This file is a changelog, not a UI surface -- it carries no motion or VoiceOver 
 | Wrong | Why it fails | Right |
 |---|---|---|
 | Treating iOS 27.0 symbols as beta, or fencing them with `// SDK-verify` | They shipped 2026-09-14; the fence hides the right tool | Gate on the deployment target with an iOS 26 fallback |
-| Shipping an iOS 27.1 symbol (iPhone Duo) as the primary path | Still beta; the signature can change | `#available(iOS 27.1, *)` + a beta comment, never primary |
+| An iOS 27.1 symbol (iPhone Duo) behind `#available(iOS 27, *)` | A 27.0 check does not satisfy it, so the call does not compile | `#available(iOS 27.1, *)`, with a path for a device without a fold |
 | Gating `ToolbarMinimizationBehavior.onScrollDown` under the same `#available(iOS 26, *)` as `TabBarMinimizeBehavior.onScrollDown` | Different types, different floors (27.0 vs 26.0); `.onScrollDown` on toolbars is iOS/iPadOS/Catalyst only | Split the gates |
 | Treating SwiftData `@Query(..., sectionBy:)` as an iOS 26 API, or conflating it with Core Data's `SectionedFetchRequest` | 27.0 vs iOS 15, unrelated frameworks | Gate `#available(iOS 27, *)`, fall back to `Dictionary(grouping:)` |
 | Reading or branching on the Liquid Glass appearance setting | No such API exists | Do nothing; glass inherits the setting |
@@ -163,14 +166,14 @@ This file is a changelog, not a UI surface -- it carries no motion or VoiceOver 
 
 ## Severity guide
 
-CRITICAL: a PHANTOM or pulled symbol in shipped code (`toolbarMinimizeBehavior`, `ScrollHitchTimeMetric`) -- it will not compile or will crash at launch; an app built with the iOS 27 SDK without the scene life cycle. HIGH: two distinct APIs with similar names or floors conflated; a beta 27.1 symbol as the only path. MEDIUM: a stale "beta" or "iOS 26 is current" label steering a reader away from the right API. LOW: this log drifting behind the current point release.
+CRITICAL: an app built with the iOS 27 SDK without the scene life cycle, or a binary that still references a symbol pulled before release (`ScrollHitchTimeMetric`) -- it crashes at launch. HIGH: a PHANTOM name in a proposed fix or a diff nobody has built (`toolbarMinimizeBehavior`) -- it does not compile; two distinct APIs with similar names or floors conflated; a point-release symbol with no path below it. MEDIUM: a stale "beta" or "iOS 26 is current" label steering a reader away from the right API. LOW: this log drifting behind the current point release.
 
 ## Source sessions and durable citations
 
 
 - WWDC25 "Get to know the new design system" (session #356), "Meet Liquid Glass," "Build a SwiftUI app with Liquid Glass," "Applying Liquid Glass to custom views" -- the iOS 26.0 entry.
 - WWDC26 "What's new in SwiftUI" and the reordering sessions (269, 271); "Enhance the accessibility of your reading app" (219), "Refine accessibility for custom controls" (220), "Craft clear names for features and labels in your app" (290).
-- iOS & iPadOS 27 Release Notes, Xcode 27 Release Notes, iOS & iPadOS 27.2 Beta 2 Release Notes -- the authority for every rebuild, toolchain, rename and removal entry above.
+- iOS & iPadOS 27 Release Notes, Xcode 27 Release Notes -- the authority for every rebuild, toolchain, rename and removal entry above.
 - Apple Newsroom, June 2026, on the new intelligence frameworks; Apple Support, "What's new in iOS 27" (the Liquid Glass slider).
 - Apple Developer iOS/iPadOS 26.4 and 26.5 release notes -- the 26.x point-release entries.
 

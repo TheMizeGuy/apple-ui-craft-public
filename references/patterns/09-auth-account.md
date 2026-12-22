@@ -3,7 +3,7 @@
 > Owner: `references/patterns/09-auth-account.md` owns Sign in with Apple button craft and HIG placement, passkey sign-in UX, one-step passkey account creation, the credential text-field stack, auth-flow states (loading/cancel/error/success), identity verification through Wallet, the account settings screen (profile header, sign-out, credential-state recovery), and account deletion UX. The settings `Form`/`Section` shell and where an account section sits in a broader hierarchy is owned by `references/patterns/06-settings.md#account-section-placement` -- cite it, don't restate. Liquid Glass button styles are owned by `references/design/02-liquid-glass.md`; haptic outcome semantics by `references/haptics/02-swiftui-sensory-feedback.md`; 44pt targets by `references/accessibility/04-motor-interaction.md`.
 > Floors: see `references/_scaffolding/version-floor-registry.md#ios-160` for `AddPassToWalletButton`-adjacent floors; `SignInWithAppleButton` is iOS 14+, `.textContentType(.oneTimeCode)`/passkey APIs are iOS 16+ -- both stated inline below since they're this file's headline APIs. Sign in with Apple is unchanged in iOS 27; `ASAuthorizationAccountCreationProvider` is iOS 26.0, and `ASDeliveredVerificationCodesManager` plus the new identity elements are iOS 27.0 (`references/_scaffolding/version-floor-registry.md`).
 
-Auth screens are high-stakes: get the flow wrong and you either lock a user out entirely or leak App Store Review rejections (Guideline 4.8 third-party sign-in parity, 5.1.1(v) account deletion). This file covers the craft layer -- label, style, placement, field modifiers, state handling -- not the `ASAuthorizationController` delegate wiring, which lives in goodmem Learnings (cited at the end).
+Auth screens are high-stakes: get the flow wrong and you either lock a user out entirely or leak App Store Review rejections (Guideline 4.8 third-party sign-in parity, 5.1.1(v) account deletion). This file covers the craft layer -- label, style, placement, field modifiers, state handling -- not the `ASAuthorizationController` delegate wiring.
 
 ## Sign in with Apple: label, style, placement
 
@@ -348,4 +348,3 @@ CRITICAL: missing account deletion, or deletion that doesn't revoke SIWA server-
 - `references/animation/02-spring-physics.md#spring-presets` -- `.smooth`/`.snappy` for state transitions
 - `references/accessibility/04-motor-interaction.md#touch-targets` -- 44×44pt minimum for hand-built auth controls
 - `references/accessibility/05-motion-accessibility.md` -- Reduce Motion contract for the post-auth transition
-- goodmem Learnings `15c6f3fb`, `8eaf9362`, `6a94e9f1` -- full `ASAuthorizationController` wiring, Keychain storage, server-side SIWA verification (plumbing this file deliberately omits)

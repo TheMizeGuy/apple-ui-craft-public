@@ -3,18 +3,10 @@
 > Owner: `references/accessibility/08-wcag-2-2-mapping.md` owns the CRITERION-TO-MECHANISM map: every WCAG 2.2 Level A and AA success criterion, what satisfies it on iOS, and which reference owns the detail. It does not restate those references. `accessibility/01`..`07` own the mechanisms; this file owns the completeness check.
 > Floors: `AccessibilityFocusState` iOS 15.0+, `.accessibilityAddTraits(.isHeader)` iOS 13.0+, `.textContentType` iOS 10.0+. The assistive-technology floors (Full Keyboard Access, `accessibilityRespondsToUserInteraction`, `accessibilityInputLabels`) are owned by `accessibility/07-cognitive-hearing-assistive.md`; everything version-gated defers to `references/_scaffolding/version-floor-registry.md`.
 
-Before this file the plugin cited 29 distinct success criteria scattered across
-seven references with no index, so `accessibility-engineer`'s standing
-instruction to "cite the WCAG criterion where applicable" could not be
-discharged systematically: there was no way to tell an unmet criterion from an
-uncited one. Several of the most iOS-central criteria -- `accessibilityLabel`
-(1.1.1), `navigationTitle` (2.4.2), Voice Control naming (2.5.3), and announced
-status changes (4.1.3) -- were covered in prose and mapped to nothing.
-
-**How to use this file.** It is the audit checklist, not the teaching material.
-Walk it once per audit, mark each row met / not met / not applicable, and follow
-the owner column for the actual rule. A criterion marked not applicable needs a
-reason.
+This is the audit checklist, not the teaching material: it keeps a criterion
+nobody looked at from passing as one that is met. Walk it once per audit, report
+the criteria that are not met or not exercised, and follow the owner column for
+the actual rule.
 
 ## Which standard applies
 
@@ -34,9 +26,9 @@ already answers.
    "this hand-rolled tap target replaced a Toggle and lost all of it".
 2. **Target size: two criteria, two numbers, and Apple's own rule wins.**
    2.5.8 Target Size (Minimum) is **AA and asks for 24**; 2.5.5 Target Size
-   (Enhanced) is **AAA and asks for 44**. Apple's HIG requires 44pt
-   independently of either. Ship 44pt and cite the HIG; cite 2.5.8 only when you
-   mean the AA floor. Do not report 2.5.8 as requiring 44.
+   (Enhanced) is **AAA and asks for 44**. Apple's HIG gives 44pt as the default
+   control size and 28pt as the minimum on iOS, independently of either. Ship 44pt
+   and cite the HIG; cite 2.5.8 only when you mean the AA floor. Do not report 2.5.8 as requiring 44.
    (`references/accessibility/04-motor-interaction.md`)
 3. **The "keyboard" criteria are real on iOS.** 2.1.1 and 2.1.2 are not
    web-only: iPad with a hardware keyboard, Full Keyboard Access, and Switch
@@ -91,7 +83,7 @@ already answers.
 | 2.5.3 Label in Name | A | **The Voice Control criterion.** The accessibility label must CONTAIN the visible text, or "tap Send" fails on a button labelled "Submit message" | `accessibility/01-voiceover-fundamentals.md` |
 | 2.5.4 Motion Actuation | A | Shake-to-undo and other motion triggers have a UI equivalent and can be disabled | `accessibility/04-motor-interaction.md` |
 | 2.5.7 Dragging Movements | AA | Drag-to-reorder and sliders have a non-dragging path: `accessibilityAdjustableAction`, or explicit move controls | `accessibility/04-motor-interaction.md` |
-| 2.5.8 Target Size (Minimum) | AA | **24pt is the AA floor. Apple's own rule is 44pt** and is what this plugin enforces; see the disagreement note above | `accessibility/04-motor-interaction.md` |
+| 2.5.8 Target Size (Minimum) | AA | **24pt is the AA floor.** Apple's own numbers are higher: 44pt by default, never under 28pt; see the disagreement note above | `accessibility/04-motor-interaction.md` |
 
 ## 3. Understandable
 
@@ -146,7 +138,7 @@ them regardless. They are graded on the same severity scale.
 | Obligation | Owner |
 |---|---|
 | Reduce Motion double-gate on all non-essential motion | `accessibility/05-motion-accessibility.md` |
-| Reduce Transparency fallback for `glassEffect` and `Material` | `design/02-liquid-glass.md` |
+| Reduce Transparency fallback for translucency the app draws itself; `glassEffect` and `Material` adapt alone | `accessibility/03-visual-accessibility.md` |
 | Increase Contrast behaviour | `accessibility/03-visual-accessibility.md` |
 | Bold Text and its metric shifts | `accessibility/03-visual-accessibility.md` |
 | Switch Control and Voice Control operability | `accessibility/04-motor-interaction.md` |

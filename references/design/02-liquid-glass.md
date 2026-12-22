@@ -202,7 +202,7 @@ What this changes is the test matrix, not the code. A custom glass surface now h
 
 ## Where to AVOID Liquid Glass
 
-These are CRITICAL misuses:
+These are misuses. Grade each by `references/review/01-finding-format.md#severity-scale`: CRITICAL only when content or a control a person needs is obscured, HIGH when legibility suffers, and MEDIUM or below when the cost is taste or hierarchy.
 
 | Misuse | Why it's wrong | Fix |
 |---|---|---|

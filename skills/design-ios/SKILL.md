@@ -1,120 +1,44 @@
 ---
 name: design-ios
 description: |-
-  Design new iOS UI from scratch (screen, flow, component, full app, or Icon Composer app icon) when the user asks to design or build UI. Dispatches apple-ui-architect (task flow, adaptive contract, all states, Liquid Glass SwiftUI) then accessibility-engineer to audit the fresh code.
+  Design new iOS UI (screen, flow, component, whole app, or Icon Composer app icon) when the user asks to design or build UI: task flow, adaptive layout, every state, Liquid Glass SwiftUI.
 ---
 
 # Design iOS UI
 
-## Dispatch
+Read `${CLAUDE_PLUGIN_ROOT}/references/_scaffolding/dispatch-protocol.md` first: how to dispatch and
+what to do with the result.
 
-This skill dispatches agents in two stages:
+A small addition to an existing screen (a row, a button, one more state) needs no dispatch: design it
+from the code beside it. Otherwise dispatch `apple-ui-craft:apple-ui-architect` with the request and
+what it has to design against:
 
-### Stage 1: Design
+- the deployment target and the navigation model
+- the colour, type and component conventions, by file, and the screens next to the new one
+- what the person arrives with, what ends the task, and where it can start (a widget, a link, a
+  notification), as far as the request says
 
-The plugin root is `${CLAUDE_PLUGIN_ROOT}`, substituted when the skill loads (fallback: two levels up from this skill's base directory). Dispatch `apple-ui-craft:apple-ui-architect` with the `PLUGIN ROOT: <root>` and `REFERENCES: <root>/references/` lines (the architect resolves every `references/...` path from them), and:
-- The user's design request
-- Project context (if a project exists: deployment target, existing navigation, design patterns, color conventions)
-- Instruction to read relevant reference files before designing
+With no project, tell it so: iOS 26 as the target with iOS 27 APIs behind `#available(iOS 27, *)`,
+`NavigationStack`, and semantic colours. When the request can be read in more than one way, name the
+reading you chose.
 
-Gather project context BEFORE dispatching -- the architect designs against these facts, and a dispatch without them produces generic output:
+The design is finished when it holds in every state the screen can reach (loading, empty, no results,
+error, offline), at accessibility text sizes and at regular width, and when every way out of it leads
+somewhere.
 
-| Fact | Where to find it |
-|---|---|
-| Deployment target | `IPHONEOS_DEPLOYMENT_TARGET` in `project.pbxproj`, or `platforms:` in `Package.swift` |
-| Navigation model | Grep for `NavigationStack` / `NavigationSplitView` / `TabView`; match the dominant one |
-| Color + type conventions | `Assets.xcassets` color sets; any DesignSystem/Theme/Tokens file |
-| Component conventions | Existing reusable views -- new components copy their API shape |
-| Product context (optional) | `PRODUCT.md` at the project root, then `.agents/context/`, then `docs/` (named `PRODUCT.md`, `Product.md` or `product.md`; the first found wins). Pass its Platform, Users, Product Purpose, Operating Context, Brand Commitments and Accessibility & Inclusion sections into the dispatch |
-| Design record (optional) | `DESIGN.md` by the same lookup (`DESIGN.md`, `Design.md` or `design.md`). Pass its frontmatter `colors` and `typography` tokens and its Overview and Do's and Don'ts sections as brand intent; web units (rem, px) become a Dynamic Type text style through `relativeTo:`, never a fixed size |
+The new code gets one accessibility audit. If it will go through `review-ios-ui` before it merges,
+that is the audit. Dispatch `apple-ui-craft:accessibility-engineer` on the new code now when it will
+not, or when the design will be built over several changes and a late finding would mean redesigning
+it.
 
-Both files are optional and read-only here, and the report does not mention a missing one. The request and the existing code outrank them; they outrank inference. A `## Platform` of `web` describes another surface of the product and grounds only users and context.
+## App icons
 
-No project (greenfield): default to an iOS 26 deployment target (the Liquid Glass floor, which reaches iOS 26 and 27 devices) with iOS 27 APIs behind `#available(iOS 27, *)` where they are the better tool, `NavigationStack`, semantic colors only -- and state those assumptions explicitly in the dispatch. A user who names iOS 27 as the target gets the iOS 27 APIs directly, with no fallbacks.
+The architect follows `references/design/14-app-icons.md` and delivers the concept, one SVG per layer,
+the `icon.json` and the plan for each appearance, as an `.icon` package when there is a project.
+Compile it with `xcrun actool` where Xcode is available, and look at the smallest size and the mono
+rendition before you present it. An icon gets no accessibility audit.
 
-### Stage 2: Accessibility pass
-After the architect produces code, dispatch `apple-ui-craft:accessibility-engineer` (with the same `PLUGIN ROOT:` and `REFERENCES:` lines) to audit it. Inline the architect's full Stage 1 SwiftUI output -- or the absolute paths of the files it wrote, when a project exists -- directly into this dispatch prompt, together with the deployment target and the scope: the accessibility-engineer shares no conversation state with Stage 1 and can only Read what it is pointed at. It audits for:
-- VoiceOver labels and reading order
-- Dynamic Type survival at AX sizes
-- Touch target compliance (44x44pt)
-- Reduce Motion fallback
-- Color contrast
+## Report
 
-Present both outputs to the user. The architect's code is the primary deliverable; the accessibility findings are immediate feedback for refinement.
-
-## App icon requests
-
-When the request is the app icon, the architect follows its icon workflow (`references/design/14-app-icons.md`) and delivers a concept, the directions it weighed, a layer inventory, one SVG per layer, an `icon.json`, and an appearance plan -- written into the project as an `.icon` package when a project exists. Skip Stage 2's accessibility pass; verify with the icon checks below instead.
-
-| Check | Pass condition |
-|---|---|
-| Package complete | Every layer in the inventory has its SVG, and `icon.json` references only files that exist |
-| Schema honest | `icon.json` uses only keys `references/design/14-app-icons.md` documents; compiled with `xcrun actool` when Xcode is available, otherwise the `Validation` line says not run |
-| Renditions considered | The appearance plan covers light, dark, clear and tinted, and names what changes per appearance |
-| Smallest size | The rationale says how the mark reads at the smallest system size and in mono |
-
-## What the architect produces
-
-- Full production SwiftUI code (compilable)
-- Design decision rationale
-- Animation inventory (what animates, spring params, haptic pairing)
-- Accessibility audit (built-in, not afterthought)
-- Xcode previews (one per state and hard configuration)
-
-## Scope determination
-
-| User says | Scope |
-|---|---|
-| "design a screen" | Single view + supporting types |
-| "design a flow" | Multiple views + navigation between them |
-| "design a component" | Reusable view + API surface |
-| "design the app" | Tab structure + key screens (start with structure, iterate) |
-
-If the scope is unclear, design the most likely reading, state the assumption in the dispatch, and repeat it when you present the result. Ask first only when the readings would produce materially different designs.
-
-## Verification before presenting
-
-Run every check against the architect's output; do not present the deliverable until each passes. Grep the files when the code was written to disk; scan the inlined output otherwise.
-
-| Check | How | Pass condition |
-|---|---|---|
-| All 5 deliverables present | Scan output sections | Code + decision rationale + animation inventory + a11y audit + previews |
-| No phantom APIs | Check output against the PHANTOM list in `references/_scaffolding/version-floor-registry.md` | Zero hits |
-| No hard-coded colors | `grep -n "Color(red:"` and hex initializers | Zero hits -- semantic or asset-catalog colors only |
-| No fixed font sizes | `grep -n "font(.system(size:"` | Zero hits, or each carries a `relativeTo:` and a rationale line |
-| Reduce Motion gated | Every `withAnimation(` / `.animation(` site | Each paired with a Reduce Motion accessor, or listed in the rationale as motion-safe |
-| Stage 2 ran | Accessibility report present | Findings, or an explicit pass, for all 5 audit dimensions |
-| Task frame stated | Stage 1 output has a Task frame section | Task, observable success condition, entry points, frequency -- or one line saying it is a standalone component with no task around it |
-| Flow map present | Stage 1 output has a Flow map table, or one line saying why none applies (a lone component) | No empty `State carried in`, `Failure modes`, or `Exit paths` cell; each empty cell is a defect being designed in |
-| Adaptive contract stated | Stage 1 output has an Adaptive contract table | A sizing strategy per component, and it is never "fixed" for content |
-| States shipped | Stage 1 output has a State coverage table, or one line saying the view is stateless | Loading, loaded, empty, and error all rendered; zero-results wherever there is a filter; every terminal state carries an onward action |
-
-Any failed check goes back to the producing stage with the concrete gap named -- one re-dispatch; on a second miss, the session finishes the work itself rather than dispatching a third time or shipping a known miss (`references/_scaffolding/dispatch-protocol.md#reading-what-comes-back`).
-
-## Execution mode
-
-The session picks the model for each dispatch. When the design scope is small, you may produce the design inline. Stage 2 is still dispatched, because whoever wrote the design does not audit it. Shared mechanics: `references/_scaffolding/dispatch-protocol.md`.
-
-## Fanning out on a wide scope
-
-A design spanning several component families can be scaffolded in parallel once the architecture is set. Dispatch mechanics: `references/_scaffolding/dispatch-protocol.md`. On an ordinary scope, use the dispatch above.
-
-**Split of labor**
-
-| Stays with the architect and the session | Fans out well |
-|---|---|
-| The design itself (information hierarchy, aesthetic decisions, navigation model, animation/haptic choices) and final synthesis; the accessibility verdict stays with the accessibility-engineer in Stage 2 | Component scaffolding from the approved design spec (one agent per component family); token/asset plumbing; preview-matrix generation (Dynamic Type x color scheme x Reduce Motion) |
-
-Design origination does not fan out -- the `apple-ui-architect` produces the design and the primary SwiftUI. Parallel agents only scaffold approved component families and generate the preview matrix once the architecture is set; the session and the accessibility pass then check the result.
-
-**Scoping the fan-out (on top of what the protocol says a prompt carries)**
-- Each agent owns one approved component family (non-overlapping) and gets the approved spec inline.
-- Reference set: absolute paths of the relevant `references/design/*`, `references/animation/*`, `references/interaction/*` + `references/_scaffolding/version-floor-registry.md`.
-- Inline the production-SwiftUI rules (system fonts/semantic colors/44pt/RM double-gate/#available gating/no phantom APIs).
-
-## No review ledger
-
-`design-ios` generates rather than reviews, so it has no prior run to diff
-against and writes no review ledger and no CI artifact. Every reviewing skill
-does: `references/review/04-run-artifacts.md#which-skill-writes-what`.
-
+The code or the files written, the reasons for the main choices, what was assumed, and whether it was
+built.

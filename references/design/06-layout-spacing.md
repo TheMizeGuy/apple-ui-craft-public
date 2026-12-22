@@ -212,7 +212,7 @@ HStack {
 
 ## Touch targets
 
-44x44pt minimum for any tappable element. The full WCAG-level rationale and citation (`references/accessibility/04-motor-interaction.md`) owns this rule -- here's the layout-side shape of it:
+44x44pt for any tappable element. `references/accessibility/04-motor-interaction.md` owns this rule, with Apple's minimum and the WCAG numbers -- here's the layout-side shape of it:
 
 ```swift
 // Visual icon is small (24pt) but hit area is 44pt
@@ -239,7 +239,7 @@ For tightly-packed lists where 44pt would crowd:
 
 ## Every width is a real state
 
-Built with the iOS 27 SDK, an iPad app is continuously resizable regardless of what `UISupportedInterfaceOrientations` declares, and `UIRequiresFullScreen` no longer buys immunity -- it buys a discrete-step resize model where each change arrives as a new `UIScreen` with updated bounds. iPhone app windows resize too, under iPhone Mirroring on macOS and on the folding hardware arriving in October.
+Built with the iOS 27 SDK, an iPad app is continuously resizable regardless of what `UISupportedInterfaceOrientations` declares, and `UIRequiresFullScreen` no longer buys immunity -- it buys a discrete-step resize model where each change arrives as a new `UIScreen` with updated bounds. iPhone app windows resize too, under iPhone Mirroring on macOS and on iPhone Duo.
 
 Two rules follow, and both are review-grade:
 
@@ -400,7 +400,7 @@ Form {
 |---|---|---|
 | `.padding(.left, ...)` | Breaks in RTL | `.padding(.leading, ...)` |
 | Hardcoded spacing for everything | Doesn't adapt to size classes | Use system spacing or `.scenePadding()` |
-| Touch targets < 44pt | Inaccessible | `.frame(width: 44, height: 44)` or `.contentShape(Rectangle())` extension |
+| Touch targets < 44pt | Hard to hit | `.frame(width: 44, height: 44)` or `.contentShape(Rectangle())` extension |
 | Fighting the safe area | Custom layout breaks on Dynamic Island devices | `.safeAreaInset()` for custom toolbars |
 | Manual margins in `List` | Fights system styling | `.listRowInsets()` and `.contentMargins()` |
 | `GeometryReader` for sizing children | Breaks layout, expensive | Use container queries or `ViewThatFits` |

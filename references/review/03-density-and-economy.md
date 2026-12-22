@@ -37,7 +37,7 @@ nothing.
 
 ## Thresholds
 
-Each row is a finding when it is exceeded AND the exemption does not apply.
+Each row is a finding when it is exceeded and the exemption does not apply.
 
 | Measure | Threshold | Exemption |
 |---|---|---|
@@ -155,11 +155,11 @@ A toggle needing sixty words of explanation is a toggle whose label is wrong.
 
 ## How to measure
 
-**Mode A, runtime.** The accessibility hierarchy carries frames, so window
+**Runtime.** The accessibility hierarchy carries frames, so window
 utilisation is arithmetic:
 
 ```
-1. snapshot_ui on the screen at the widest supported window
+1. axe describe-ui --udid <UDID> on the screen at the widest supported window
 2. Take the union of the content element frames (exclude the window, the
    navigation bar, and the tab bar)
 3. utilisation = contentWidth / windowWidth
@@ -170,7 +170,8 @@ Scroll length: capture the content height from the scroll view's frame in the
 hierarchy, divide by the window height. Copy: count the words, or the rows that
 repeat them; every mode can.
 
-**Mode B, source.** Three greps find most of it:
+**Source.** Derive the numbers from the frames and paddings in the code. These searches find most
+of it:
 
 ```bash
 # Leftover sizing: Spacer between content, and infinity frames on bounded content
@@ -190,7 +191,7 @@ An app with zero `NavigationSplitView` and zero `.adaptive` grids that ships an
 iPad target has, structurally, one layout for both, and the finding writes
 itself.
 
-**Mode C, screenshots.** Utilisation is the one density measure a screenshot can
+**Screenshots.** Utilisation is the one density measure a screenshot can
 support, because the ratio of content to frame is visible without needing point
 values. State it as a fraction of the image, not in points.
 

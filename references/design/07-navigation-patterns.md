@@ -246,7 +246,7 @@ Reserve the top of the vertical axis for primary navigation controls (Back, Clos
 
 Per-container behavior, from Apple: an inspector's bars are always horizontal; in a split view the sidebar and content bars stay horizontal while the detail's go vertical; on the outer display a sheet's bars are vertical by default, and on the inner display a sheet's toolbar is horizontal for centered or leading `presentationPlacement(_:)` and vertical for trailing.
 
-The vertical-bar API surface itself -- `toolbarVerticalBehavior(_:)`, `ToolbarContent.axisBehavior(_:)`, `toolbarVerticalCompressionBehavior(_:)`, and the `toolbarVerticalEdge` environment value -- is **iOS 27.1 and still flagged beta by Apple as of 2026-09-22**. Gate it behind `#available(iOS 27.1, *)`, verify against the installed SDK before relying on it, and keep it out of primary examples. One design decision it exposes is worth knowing now: compression decides who survives when a toolbar and a tab bar compete for constrained space -- navigation-focused screens push toolbar items into overflow so the tab bar and primary destinations stay reachable (the default), while task-oriented screens minimize the tab bar to preserve the actions that finish the task. And the HIG's blunt instruction: "In general, don't override the default bar placement."
+The vertical-bar API surface itself -- `toolbarVerticalBehavior(_:)`, `ToolbarContent.axisBehavior(_:)`, `toolbarVerticalCompressionBehavior(_:)`, and the `toolbarVerticalEdge` environment value -- is iOS 27.1: gate it behind `#available(iOS 27.1, *)`. One design decision it exposes is worth knowing now: compression decides who survives when a toolbar and a tab bar compete for constrained space -- navigation-focused screens push toolbar items into overflow so the tab bar and primary destinations stay reachable (the default), while task-oriented screens minimize the tab bar to preserve the actions that finish the task. And the HIG's blunt instruction: "In general, don't override the default bar placement."
 
 ### Toolbar role
 
@@ -385,7 +385,7 @@ TabView(selection: $selection) { ... }
     }
 ```
 
-CRITICAL severity for any `TabView` whose tab set is not static.
+A `TabView` whose visible tabs can change without this clamp is CRITICAL, because it can crash. With the clamp there is no finding.
 
 ### `.pickerStyle(.tabs)` for in-page navigation
 
@@ -688,7 +688,7 @@ When both restoration and an incoming link apply on the same cold launch, **the 
 | One privileged create/compose destination | `Tab(role: .prominent)` (iOS 27) |
 | Secondary actions that should always live in a menu | `ToolbarOverflowMenu` (iOS 27) |
 | An action that must never be reachable only via overflow | `.topBarPinnedTrailing` (iOS 27) |
-| Two peer content panes that reflow with the display | `ArrangementView` (iOS 27.1, still beta) -- and keep navigation *outside* it; see `references/design/08-adaptive-layout-ipad.md#foldable-and-continuously-resizable-surfaces` |
+| Two peer content panes that reflow with the display | `ArrangementView` (iOS 27.1) -- and keep navigation *outside* it; see `references/design/08-adaptive-layout-ipad.md#foldable-and-continuously-resizable-surfaces` |
 
 ## Common mistakes
 

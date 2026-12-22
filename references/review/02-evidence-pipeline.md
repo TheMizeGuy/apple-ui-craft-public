@@ -1,96 +1,73 @@
 # Evidence Pipeline
 
-> Owner: `references/review/02-evidence-pipeline.md` is the SINGLE SOURCE OF TRUTH for review modes, what a Simulator run can and cannot show, the geometry evidence rule, state and configuration coverage, capture validity, and what each mode is permitted to claim. Every agent and the team lead cite this file; do not restate the rule elsewhere.
+> Owner: `references/review/02-evidence-pipeline.md` owns the review modes, what a Simulator run can and cannot show, the geometry evidence rule, state and configuration coverage, and what each mode may claim. Other files cite it instead of restating it.
 
-This file decides which claims the evidence in hand can support. It exists to stop the two
-failures that destroy a review's credibility: asserting a measurement nobody measured, and
-returning a clean verdict on a dimension the evidence could not see.
+This file decides which claims the evidence in hand can support, so that a review neither states a
+number nobody measured nor calls a dimension clean that nobody could see.
 
 ## Review modes
 
-| Mode | Available when | Evidence | What it may claim |
-|---|---|---|---|
-| **A. Runtime** | Simulator or device, XcodeBuildMCP or Xcode available | Screenshots, accessibility hierarchy with frames, Instruments traces, build and test output | Geometry, sequence, configuration and layout on either target; the claims in `references/review/02-evidence-pipeline.md#simulator-and-device` only on a device |
-| **B. Source** | Repository, no runtime | Swift source, project config, asset catalogs | Structure, API usage, state ownership, sizing strategy, derived geometry with the arithmetic shown. Runtime behaviour only as explicitly labelled inference |
-| **C. Screenshots** | Images only | Images, and whatever the user said | What is visible in the frames. No measurement, no sequence, no runtime claim |
-| **D. Design file** | Mockups, no code | Exported frames or specs | Visual and structural critique. Every runtime, accessibility, and performance claim stays soft |
+| Mode | Evidence | What it may claim |
+|---|---|---|
+| **Source** | Swift source, project settings, asset catalogs, and the captures the dispatch names | Structure, API usage, state ownership, sizing strategy, what a capture shows, and geometry derived with the arithmetic shown. Runtime behaviour only as labelled inference |
+| **Runtime** | A running app: screenshots, element frames, Instruments traces | Geometry, sequence, configuration and layout on either target; the claims in `references/review/02-evidence-pipeline.md#simulator-and-device` only on a device |
+| **Screenshots** | Images only, and whatever the user said | What is visible in the frames. No measurement, no sequence, no runtime claim |
+| **Design file** | Mockups, no code | Visual and structural critique. Every runtime, accessibility and performance claim stays soft |
 
-**State the mode at the top of every review, and state the coverage:** which
-screens, which states, which configurations.
+Source is the normal mode. Work in Runtime mode only when the dispatch gives you a simulator
+(`SIMULATOR: <UDID>`) or a device: a build and a simulator for each of several reviewers overloads the
+machine they share.
 
-In Runtime mode, name the target:
-`Runtime (Simulator: <device>, iOS <x>, UDID <udid>)` or
-`Runtime (device: <model>, iOS <x>)`, and when a run used both, which claim came
-from which. Close the coverage line with `Untested:` and the claim
-classes this run could not reach: the rows of the table below when no device ran,
-and every configuration recorded `not exercised`. `Untested: none` is a claim too;
-only a device run that exercised the whole matrix can make it. The review ledger
-and the CI verdict artifact carry the bare mode token (`Runtime`), never the
-target; the target lives in the report header and `manifest.json`
-(`references/review/04-run-artifacts.md#review-ledger-schema-v1`).
+Open the report with the mode, which screens, states and configurations you looked at, and an
+`Untested:` line with what this run could not show and the step that would settle each. In Runtime
+mode, name the target:
+`Runtime (Simulator: <device>, iOS <x>, UDID <udid>)` or `Runtime (device: <model>, iOS <x>)`.
 
 ## Simulator and device
 
-The Simulator renders through the Mac's GPU and display, has no Taptic Engine,
-and runs none of VoiceOver, Switch Control or Assistive Access. A Simulator run is
-therefore Runtime evidence for layout and sequence, and only Source-grade
-evidence for these claims:
+The Simulator renders through the Mac's GPU and display, has no Taptic Engine, and runs none of
+VoiceOver, Switch Control or Assistive Access. It proves layout, sequence, state coverage and the
+accessibility structure VoiceOver would read (labels, traits, order). These claims need a device:
 
-| Claim | Needs a device because | Owner |
+| Claim | Why | Owner |
 |---|---|---|
-| Haptic feel: intensity, sharpness, timing against the motion, a doubled fire | The Simulator has no Taptic Engine | `references/haptics/01-haptic-design-principles.md` |
-| Scroll hitches, frame pacing, thermal throttling | The Mac's GPU hides the device's GPU and thermal limits, and can over- or under-report | `references/performance/03-launch-memory-instruments.md` |
+| Haptic feel: intensity, sharpness, timing against the motion, a doubled fire | No Taptic Engine | `references/haptics/01-haptic-design-principles.md` |
+| Scroll hitches, frame pacing, thermal throttling | The Mac's GPU hides the device's limits, and can over- or under-report | `references/performance/03-launch-memory-instruments.md` |
 | ProMotion cadence, P3 saturation, EDR headroom | Frames render at the Mac display's rate and gamut | `references/performance/05-display-promotion-color.md` |
-| Launch-path clearance | Builds that crash at first render on a device launch cleanly on the Simulator; clearance is a Release build on a device running the oldest supported iOS, cold and with restored state | `references/performance/03-launch-memory-instruments.md#launch-crash-stack-exhaustion-at-first-render` |
-| VoiceOver, Switch Control and Assistive Access behaviour: announcements, focus after navigation, rotor, scanning | None of the three runs on the Simulator (Apple, Performing accessibility testing for your app) | `references/accessibility/01-voiceover-fundamentals.md` |
-| Gesture feel, and a system interruption mid-gesture: multi-finger input, edge-swipe feel, an incoming call or Control Center during a drag | A driven gesture proves the path exists, not the feel, and the Simulator cannot place a call | `references/interaction/03-direct-manipulation-drag.md#returning-cleanly-gesturestate-reset-transactions` |
+| A clean launch path | Builds that crash at first render on a device launch on the Simulator; clearance is a Release build on the oldest supported iOS, cold and with restored state | `references/performance/03-launch-memory-instruments.md#launch-crash-stack-exhaustion-at-first-render` |
+| What VoiceOver, Switch Control and Assistive Access do: announcements, focus after navigation, rotor, scanning | None of the three runs there (Apple, Performing accessibility testing for your app) | `references/accessibility/01-voiceover-fundamentals.md` |
+| Gesture feel, and a system interruption mid-gesture | A driven gesture proves the path exists, not the feel, and the Simulator cannot place a call | `references/interaction/03-direct-manipulation-drag.md#returning-cleanly-gesturestate-reset-transactions` |
 | Reduce Motion teardown timing beside gestures | It differs from the Simulator | `references/accessibility/05-motion-accessibility.md` |
 
-What the Simulator does prove: geometry from `snapshot_ui` at every width, size
-class and Dynamic Type size; Light, Dark and Increase Contrast set through
-`simctl`; Reduce Motion, Reduce Transparency and Bold Text set through Simulator
-Settings or Xcode environment overrides; sequences (push, edge-swipe pop, dismiss,
-background, relaunch); state coverage; and the accessibility structure VoiceOver
-would read (labels, traits, frames, element order).
-
-A claim from the table made on Simulator or Source evidence is labelled inferred
-and capped at Quality defect, unless the source alone proves it (a haptic on
-scroll, a missing `accessibilityLabel`, an ungated loop), which stays a Hard
-defect from source. The Haptics verdict on Simulator evidence rests on placement
-read from source (INTENTIONAL, SPARSE, ABSENT or NOISY), with haptic feel on the
-`Untested:` line. A VoiceOver row exercised only through `snapshot_ui` or
-Accessibility Inspector on the Simulator reads
-`not exercised (structure checked)`. A screenshot or `snapshot_ui` proves
-layout, never a gesture: a gesture claim names the input that drove it (the
-`swipe` or `gesture` call, or a touch on a device).
+Made from Simulator or Source evidence, a claim from this table is labelled inferred and is at most a
+Quality defect, unless the source alone proves it (a haptic on scroll, a missing
+`accessibilityLabel`, an ungated loop). Haptics are judged from their placement in source, with the
+feel left untested. A VoiceOver row checked only from the structure reads
+`not exercised (structure checked)`. A screenshot proves layout, never a gesture.
 
 Adapted from impeccable (Apache-2.0): `skill/reference/ios.md`, `skill/reference/harden.md`.
 
 ## Geometry evidence rule (canonical)
 
-A finding that asserts spatial or numeric precision -- alignment offsets, point
-distances, spacing values, target sizes, overlap or clipping amounts, contrast
-ratios, frame timings -- requires geometry evidence.
+A finding that states a distance, a size, an overlap, a contrast ratio or a frame time carries the
+measurement:
 
-| Source | Acceptable geometry evidence |
+| Source | Acceptable evidence |
 |---|---|
-| Runtime | Element frames from the accessibility hierarchy (`snapshot_ui`, `XCUIElement.frame`), which carry real coordinates |
-| Source | Arithmetic from values present in the source, with the arithmetic shown |
-| Instruments | Trace measurements for timing, hitches, and allocation claims |
-| Screenshot | Only a pixel read-back from a native-resolution capture, for an edge the hierarchy does not carry (a hairline, a band, the gap between two drawn shapes), naming the file, the scale and the two coordinates so anyone can repeat it |
+| Runtime | Element frames in points, from `axe describe-ui --udid <UDID>` or `XCUIElement.frame` |
+| Source | Arithmetic from values in the source, with the arithmetic shown |
+| Instruments | Trace measurements for timing, hitches and allocations |
+| Screenshot | Only a pixel read-back from a native-resolution capture, for an edge the hierarchy does not carry (a hairline, the gap between two drawn shapes), naming the file, the scale and the two coordinates |
 
-**A distance judged by eye from a screenshot is never geometry evidence**, and a
-control's target size comes from its element frame even when the pixels are exact,
+A distance judged by eye is not evidence, and a control's target size comes from its element frame,
 because the hit area is not the drawn shape.
 
-**Contrast follows the same rule.** Sampling colours from a screenshot measures
-the compressed image, not the app. A contrast claim needs the resolved colour
-values plus a calculated ratio, and semantic colours must be resolved against the
-trait collection they render in:
+Contrast needs the resolved colour values and a computed ratio, printed to two decimals and never
+rounded up to the threshold (4.46:1 fails 4.5:1). A colour sampled from a screenshot measures the
+compressed image. Semantic colours resolve differently per appearance and under Increase Contrast, so
+resolve them against the trait collection they render in:
 
 ```swift
-// Semantic colours resolve differently per appearance and per Increase Contrast.
-// A single hex value is not a contrast claim.
 let traits = UITraitCollection(traitsFrom: [
     .init(userInterfaceStyle: .dark),
     .init(accessibilityContrast: .high)
@@ -98,184 +75,92 @@ let traits = UITraitCollection(traitsFrom: [
 let resolved = UIColor.label.resolvedColor(with: traits)
 ```
 
-Without geometry evidence, cap the claim at `[Quality defect]` with the
-measurement named as needed, or state it qualitatively without the number. Never
-invent the number.
+Without the measurement, leave the number out and call the finding at most a Quality defect.
 
-## Derived geometry (Mode B)
-
-Source-only reviews may still make numeric claims, provided the arithmetic is in
-the finding and every input is a literal in the code:
-
-```
-Evidence: Derived: 120pt fixed title frame (WorkoutRow.swift:34) + 32pt horizontal
-  padding (.padding() default 16 x 2) + 12pt HStack spacing = 164pt committed,
-  leaving 156pt of a 320pt window for the value.
-```
-
-That is a legitimate finding at `[Hard defect]`. This is not:
-
-```
-Evidence: The label looks about 120pt wide and the value gets cut off.
-```
+From source alone, a number is legitimate when every input is a literal in the code:
+`two 148pt cards (StatsGrid.swift:21) + 16pt spacing + 32pt horizontal padding = 344pt, so the second
+card loses 24pt in a 320pt window`.
 
 ## Configuration coverage
 
-An iOS review has a configuration matrix as well as a state matrix, and the
-default configuration is the one that always passes. State which were exercised.
+The default configuration is the one that always passes. These are the others, and what fails only
+there:
 
-| Configuration | Why it belongs in the matrix |
+| Configuration | What it shows |
 |---|---|
-| Light and Dark | Custom colours without dark variants fail only here |
-| Dynamic Type: default and `.accessibility5` | Three-quarters of layout defects appear only at AX sizes |
-| Narrowest supported width (~320pt) | Clipping appears here first |
-| Landscape (compact height) | Sheets, keyboards, and vertical stacks fail only here |
-| Increase Contrast | Glass, tints, and low-contrast secondary text |
-| Reduce Motion | Every ungated animation |
-| Reduce Transparency | Every `glassEffect` and `Material` |
-| Bold Text | Metrics shift; fixed-width labels clip |
+| Light and Dark | Custom colours without dark variants |
+| Dynamic Type at `.accessibility5` | Most layout defects |
+| Narrowest supported width (about 320pt) | Clipping |
+| Landscape (compact height) | Sheets, keyboards and vertical stacks |
+| Increase Contrast | Glass, tints and low-contrast secondary text |
+| Reduce Motion | Ungated animation |
+| Reduce Transparency | Translucency the app draws itself; `glassEffect` and `Material` adapt alone |
+| Bold Text | Fixed-width labels that clip |
 | VoiceOver on | Labels, order, focus, announcements |
 | RTL | Leading and trailing violations |
-| iPad, if supported | Split view, or its absence -- and arbitrary window sizes, since apps built with the iOS 27.0 SDK resize continuously whatever orientations they declare |
-| Display Zoom | Shifts every width assumption down a device class |
+| iPad, if supported | A split view or its absence, and arbitrary window sizes |
+| Display Zoom | Width assumptions |
 
-**A review that exercised only the default configuration says so in the report,
-and its accessibility and adaptive verdicts are NOT ASSESSED, not clean.**
+A review that saw only the default configuration reports its accessibility and adaptive verdicts as
+NOT ASSESSED, unless the source already proves a failure.
 
 ## State coverage
 
-Per screen, from `references/usability/04-states-feedback-and-affordances.md`:
-idle, loading, refreshing, loaded, empty, zero results, error, offline, partial,
-permission denied. Record which were reachable and which were assumed.
+Per screen, from `references/usability/04-states-feedback-and-affordances.md`: idle, loading,
+refreshing, loaded, empty, zero results, error, offline, partial, permission denied. Say which you
+saw and which you read from source. A state you could not reach is unreached, not absent and not fine.
 
-A state that could not be forced is reported as unreached, not as absent and not
-as fine.
+## Driving a simulator
 
-## Capture, Mode A
+Work from the shell, on the UDID the dispatch gives you. Never address the simulator as `booted`: with
+more than one running, `simctl` picks one of them. Build with `xcodebuild -destination id=<UDID>`.
 
 | Need | Tool |
 |---|---|
-| Screen image | `screenshot` (XcodeBuildMCP), or `xcrun simctl io <UDID> screenshot <path>` |
-| Element frames, labels, traits | `snapshot_ui` (XcodeBuildMCP) -- this is the geometry source, not the screenshot |
-| Build and warning output | `build_sim` |
-| Test results | `test_sim` |
-| Dynamic Type, appearance, Increase Contrast | `xcrun simctl ui <UDID> content_size <category>` (`extra-small` through `accessibility-extra-extra-extra-large`), `xcrun simctl ui <UDID> appearance dark`, `xcrun simctl ui <UDID> increase_contrast enabled`; `set_sim_appearance` (XcodeBuildMCP) for appearance |
-| Reduce Motion, Reduce Transparency, Bold Text | Simulator Settings > Accessibility, or Xcode environment overrides. None has a `simctl` switch; an unexercised one is reported `not exercised` |
-| VoiceOver, Switch Control, Assistive Access | A device only. On the Simulator, `snapshot_ui` and Accessibility Inspector show the structure VoiceOver reads, never its behaviour (`references/review/02-evidence-pipeline.md#simulator-and-device`) |
-| Sequences: push, pop by edge swipe, dismiss, background, relaunch | `tap`, `swipe`, `gesture`, `button`, `stop_app_sim` + `launch_app_sim` (XcodeBuildMCP). `tap`, `swipe`, `gesture` and `button` come from its `ui-automation` workflow; when they are missing, a sequence that needs them goes on the `Untested:` line |
-| Body re-evaluation counts | `Self._printChanges()` in the view body, plus the SwiftUI Instruments template |
-| Scroll hitches, frame timing | Instruments, Animation Hitches |
-| Launch time, memory | Instruments, App Launch and Allocations |
-| Network conditions | Network Link Conditioner |
-| Every state, cheaply | Xcode Previews, one per state; see the preview harness in `references/usability/04-states-feedback-and-affordances.md` |
+| Element frames, labels, roles, values, reading order | `axe describe-ui --udid <UDID>` |
+| Screen image, recording | `xcrun simctl io <UDID> screenshot <path>`, `xcrun simctl io <UDID> recordVideo <path>` |
+| Dynamic Type, appearance, Increase Contrast | `xcrun simctl ui <UDID> content_size <category>` (`extra-small` to `accessibility-extra-extra-extra-large`), `appearance dark`, `increase_contrast enabled` |
+| Reduce Motion, Reduce Transparency, Bold Text | The simulator's Settings app, under Accessibility; `simctl` has no switch for them |
+| Push, swipe, edge-swipe back, Home | `axe tap`, `axe swipe`, `axe gesture swipe-from-left-edge` and `axe button home`, each with `--udid <UDID>` |
+| Relaunch | `xcrun simctl terminate <UDID> <bundle id>`, then `launch` |
+| Body evaluation counts | `Self._printChanges()` in the view body, and the SwiftUI template in Instruments |
+| Hitches, launch time, memory | Instruments: Animation Hitches, App Launch, Allocations |
 
-Address the simulator by UDID, never `booted`: with more than one booted, `simctl`
-picks one of them, and an AX5 or Dark setting lands on a device nobody captured.
-Use one UDID for every capture and setting in the run, and record it in
-`manifest.json`.
+Without `axe`, a frame or a gesture goes on the `Untested:` line. XcodeBuildMCP suits a session that
+works alone: its tools share one project, scheme and simulator between all agents of the session, and
+its `snapshot_ui` lists labels, roles and values without frames.
 
-The XcodeBuildMCP tools read the project, scheme and simulator from session defaults
-and fail while the ones they need are unset. Call `session_show_defaults` and fill in
-what is null with `session_set_defaults`: for `simulatorId`, the UDID the dispatch
-names, else one from `list_sims`. Agents running in parallel share one set of
-defaults, so when they already name another project or simulator than yours, do not
-change them. Work by UDID instead, as when the MCP tools are missing:
-`xcodebuild -destination id=<UDID>`, `xcrun simctl` for launching, settings and
-screenshots, and `axe describe-ui --udid <UDID>`, where that CLI is installed, for the
-hierarchy with frames.
-
-## Run directory
-
-Normalise artifacts so the team lead and the user see the same evidence:
-
-```
-review-run/
-  manifest.json          scope, mode, runtime target and UDID, configurations
-                         exercised and not exercised, untested claims, invalid
-                         captures, commit
-  screens/
-    workouts/
-      default-light.png
-      ax5-320.png
-      landscape.png
-      empty.png
-      error.png
-  hierarchy/
-    workouts.default.json      snapshot_ui output (geometry source)
-    workouts.ax5.json
-  traces/
-    scroll-workouts.trace
-  build/
-    build.log
-    tests.log
-```
-
-Create the run directory outside the reviewed repository, in the session's scratch or temp
-directory, and give its absolute path in the report header. A reviewer writes nothing into
-the project; the review ledger is written by the skill
-(`references/review/04-run-artifacts.md#review-ledger-schema-v1`).
-
-`manifest.json` records what was NOT exercised as explicitly as what was. An
-absent configuration is a limit on the verdict, and the verdict must carry it.
+Keep captures in the session's scratch directory, never in the reviewed repository, and give their
+paths in the report.
 
 ## Capture validity
 
-Before a capture is graded, check that it shows what its name says.
-
-| Check | Invalid when |
-|---|---|
-| Rendered | Black, blank, or the launch screen; or taken before `wait_for_ui` saw the screen's first element |
-| Right screen and state | The `snapshot_ui` hierarchy taken at the same moment lacks the screen's identifying element, or the state the file name claims (empty, error) is not on screen |
-| Right configuration | `xcrun simctl ui <UDID> appearance` or `content_size`, read back with no argument, differs from the file name's claim |
-| At rest | Taken mid-transition (a push, a sheet presenting, a spring still settling), or while a loading or redacted placeholder covers the state the file name claims, unless that motion or placeholder is the state under test |
-| Unobstructed | A keyboard, alert, permission prompt or system sheet covers the content, unless that overlay is the state under test |
-| Right device class | The pixel size does not match the named device (a phone capture in an iPad run) |
-
-An invalid capture is recaptured once, after fixing the cause: wait for the
-element, re-apply the setting by UDID, let the motion settle, dismiss the
-overlay. If the second capture is also invalid, record that screen and
-configuration `not exercised` in `manifest.json` with the reason, and never grade
-it. An invalid capture is a configuration nobody saw, so it feeds NOT ASSESSED
-exactly as an absent one does.
+Before you judge a capture, check that it shows the screen, the state and the setting its name says,
+at rest and with nothing in front of it, unless the motion or the overlay is what is under test. Take
+a wrong one again once; after that, report the configuration as not exercised.
 
 Adapted from impeccable (Apache-2.0): `skill/agents/impeccable-finish-reviewer.md`.
 
-## Evidence rules per claim
-
-| Claim type | Minimum evidence |
-|---|---|
-| "This clips at AX5" | A hierarchy snapshot at AX5, or derived arithmetic |
-| "This target is under 44pt" | The element frame; never a screenshot estimate |
-| "Contrast is insufficient" | Resolved colour values plus a computed ratio, per trait collection, printed to two decimals and never rounded up to the threshold (4.46:1 fails 4.5:1) |
-| "This animation is not Reduce-Motion gated" | The source line, both gates checked (`withAnimation` AND `.animation(_:value:)`) |
-| "Scrolling janks" | An Instruments hitch measurement on a device, or a body re-evaluation count (a Simulator trace is an estimate) |
-| "Back loses input" | The observed sequence, or the state-ownership line in source |
-| "This state does not exist" | The exhaustive branch in source, or the forced state at runtime |
-| "The iPad layout wastes the window" | Measured content width against window width; see `references/review/03-density-and-economy.md` |
-| "The haptic feels wrong" | A device run; from source, only the trigger and the pairing |
-| "This feels wrong" | Not a claim. Either name what is wrong with evidence, or drop it |
-
 ## Confidence calibration
 
-Map evidence quality onto the confidence enum in
-`references/review/01-finding-format.md`:
+The evidence sets the highest confidence class (`references/review/01-finding-format.md`):
 
-| Evidence | Highest confidence permitted |
+| Evidence | Highest class |
 |---|---|
-| Observed at runtime on a target that can show it (`references/review/02-evidence-pipeline.md#simulator-and-device`), with a measurement | Hard defect |
-| Derived from source with arithmetic shown | Hard defect |
+| Observed at runtime on a target that can show it, with a measurement | Hard defect |
+| Derived from source with the arithmetic shown | Hard defect |
 | Source structure, unambiguous (a missing gate, an absent state branch) | Hard defect |
-| Source structure, behaviour-dependent | Quality defect |
+| Source structure, dependent on behaviour | Quality defect |
 | Pattern recognised, not verified here | Pattern smell |
 | Preference with no measured cost | Taste note |
 
-Whoever merges the findings (the team lead, or the session in a skill that merges) downgrades anything above its cap.
+"This feels wrong" is not a claim. Name what is wrong with evidence, or drop it.
 
 ## See also
 
-- `references/review/01-finding-format.md` -- the finding template, severity, and confidence enum
-- `references/review/03-density-and-economy.md` -- measurement recipes for the waste dimension
+- `references/review/01-finding-format.md` -- the finding template, severity and confidence classes
+- `references/review/03-density-and-economy.md` -- measurement recipes for waste
 - `references/usability/05-adaptive-review-method.md` -- the configuration matrix in depth
 - `references/usability/04-states-feedback-and-affordances.md` -- the state set and how to force each one
 - `references/performance/03-launch-memory-instruments.md` -- Instruments workflows
-- `references/methodology/02-previews-design-qa.md` -- preview-driven state and configuration coverage
+- `references/methodology/02-previews-design-qa.md` -- previews for states and configurations

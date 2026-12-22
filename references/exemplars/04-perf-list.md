@@ -196,6 +196,7 @@ struct PhotoFeedLazyView: View {
     @State private var store = PhotoFeedStore()
     @State private var scrollPosition = ScrollPosition(idType: Photo.ID.self)
     @State private var isScrolling = false
+    @ScaledMetric(relativeTo: .headline) private var rowHeight: CGFloat = 72   // one height at each text size
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
@@ -205,7 +206,7 @@ struct PhotoFeedLazyView: View {
                     PhotoRow(id: photo.id, title: photo.title, subtitle: photo.subtitle, imageURL: photo.imageURL,
                              isFavorite: store.favorites.contains(photo.id),
                              pixelSize: CGSize(width: 56 * displayScale, height: 56 * displayScale))
-                        .equatable().frame(height: 72).padding(.horizontal, 16)
+                        .equatable().frame(height: rowHeight).padding(.horizontal, 16)
                 }
             }
             .scrollTargetLayout()                       // children become scroll-snap targets
@@ -275,7 +276,7 @@ Instruments checklist (device, Release build, ProMotion hardware; frame budget 1
 
 ## Severity guide
 
-CRITICAL: `LazyVStack` shipped for a genuinely unbounded feed -- unbounded memory growth. HIGH: `AsyncImage` decoding full-resolution images on the main thread inside a fast-scrolling list. MEDIUM: unstable `ForEach` identity causing `@identity` churn (tear-down/rebuild) during scroll. LOW: `.equatable()` applied to a row with no real per-render work (neutral-to-negative, not harmful). NIT: `GeometryReader` used where a fixed frame would do.
+CRITICAL: memory that climbs without bound as a feed scrolls, seen in Allocations. HIGH: `LazyVStack` for a feed with no end; `AsyncImage` decoding full-resolution images on the main thread inside a fast-scrolling list; unstable `ForEach` identity causing `@identity` churn (tear-down/rebuild) during scroll. LOW: `.equatable()` applied to a row with no real per-render work (neutral-to-negative, not harmful). NIT: `GeometryReader` used where a fixed frame would do.
 
 ## See also
 

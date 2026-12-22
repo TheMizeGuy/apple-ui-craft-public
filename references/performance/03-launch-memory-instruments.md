@@ -468,7 +468,8 @@ This file instruments performance -- it has no direct Reduce Motion, VoiceOver, 
 
 ## Severity guide
 
-- **CRITICAL**: unbounded memory growth or a jetsam/OOM risk shipping to users, a widget/extension blowing its process ceiling, or a launch-path change (root wrappers, modifiers or observers; new inline overlay or inset content on the launch path) with a first-render stack-exhaustion risk and no device Release launch.
+- **CRITICAL**: unbounded memory growth or a jetsam/OOM risk shipping to users, a widget/extension blowing its process ceiling, or a launch-path value at or over 8,192 B.
+- **HIGH**: a launch-path value close to 8,192 B, since sizes move by tens of bytes between OS versions; or a change that adds root wrappers, modifiers or observers, or inline overlay or inset content on the launch path, in a project with no test that measures the path. Where such a test exists and is green on the change, there is no finding: name the test, and leave the device launch to the project's own release checks.
 - **HIGH**: a launch or hitch regression that crosses the CI baseline threshold, or a wrong metric class producing false confidence (deprecated or phantom API treated as the source of truth).
 - **MEDIUM**: a mis-measured number (prewarming-skewed launch time, a hitch "fixed" without a hitch-ratio re-measurement) that could silently mask a real regression.
 - **LOW**: an order-of-magnitude heuristic (framework-load cost, extension ceilings) presented with false precision.

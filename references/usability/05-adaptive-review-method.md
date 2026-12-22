@@ -184,12 +184,12 @@ every screenshot, because screenshots do not scroll to the end.
 State which mode produced the findings; the confidence differs and so does what
 may be claimed.
 
-**Mode A, driven (simulator or device).** Run the matrix: resize, rotate, switch
+**Runtime (the dispatch gives you a simulator or a device).** Run the matrix: resize, rotate, switch
 Dynamic Type in the Accessibility Inspector or the environment override, enable
 Display Zoom, run in Slide Over and Split View. Findings are direct
 observations, and every geometry claim carries a measured number.
 
-**Mode B, source reconstruction.** Classify the sizing strategy of each container
+**Source.** Classify the sizing strategy of each container
 from code and derive the failures. Every claim is labelled inferred and cites the
 line that supports it. Derived geometry is allowed when it is arithmetic from
 values in the source (a fixed 120pt label plus a fixed 200pt value plus 32pt of
@@ -212,7 +212,7 @@ grep -rn "ignoresSafeArea\|overlay(alignment: .bottom" --include=*.swift .
 grep -rn "ViewThatFits\|AnyLayout\|containerRelativeFrame\|horizontalSizeClass\|@ScaledMetric" --include=*.swift .
 ```
 
-**Mode C, screenshots only.** The verdict is limited to what the frames show. If
+**Screenshots.** The verdict is limited to what the frames show. If
 the frames are one device at default type size, the correct adaptive verdict is
 **not assessed**, never ROBUST. A clean adaptive verdict from a single screenshot
 is a false negative on precisely the class a single screenshot cannot contain.
@@ -260,10 +260,9 @@ alongside it.
 | LOW | Slightly loose proportions at one width; a magic number that happens not to clip |
 | NIT | Preference about where a breakpoint sits |
 
-Adaptive findings carry the configuration and the number: "At AX5 on a 320pt
-window the value label truncates to 'Total car...'; the row is a fixed
-`HStack` with `.frame(width: 120)` on the title (WorkoutRow.swift:34)" is a
-finding. "Does not scale well" is not.
+Adaptive findings carry the configuration and the number: "On a 320pt window the
+second card is cut off: two 148pt cards, 16pt between them and 32pt of padding
+need 344pt (StatsGrid.swift:21)" is a finding. "Does not scale well" is not.
 
 ## See also
 

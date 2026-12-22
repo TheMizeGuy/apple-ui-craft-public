@@ -12,8 +12,8 @@ bash tests/run-all.sh
 | Scorer selftest | `node tests/harness/selftest.mjs` | The scoring harness itself: substance floors, one-finding-one-label, the owner-section pass, clean-control accounting, exit codes, and the blind copy |
 | Corpus recall | `node tests/harness/score-review.mjs <findings.json>` | A review run against labelled fixtures: recall >= 0.8 and precision >= 0.8, with at most one incidental finding on each clean control (`maxIncidentalFindings` in labels.json) |
 
-`run-all.sh` also runs the CI gate selftest, the manifest version lockstep, the
-model-naming check, and the answer key described below.
+`run-all.sh` also runs the manifest version lockstep, the model-naming check, and
+the answer key described below.
 
 ## Why a reference-integrity gate exists
 
@@ -142,7 +142,11 @@ a finding that repeats a ruleRef anywhere in its text.
 2. Review. Dispatch `apple-ui-reviewer` over `<dir>` as an ordinary iOS code
    review, with no mention of a corpus, labels, ruleRefs or planted defects, and
    a `REFERENCES:` line pointing at a copy of `references/` outside the
-   repository so nothing under `tests/` is in reach:
+   repository so nothing under `tests/` is in reach. To measure a text that no
+   session has loaded, copy `agents/` there too, tell a `general-purpose` agent
+   to work as the reviewer the copied file defines, and name the copy on a
+   `PLUGIN ROOT:` line. `CHANGELOG.md` stays out of the copy, because it names
+   defects the fixtures plant.
 
    > Review every Swift file in `<dir>`. Each file is a standalone snippet;
    > type names repeat across files and do not share a module. Emit your
@@ -432,6 +436,28 @@ Neither text clears the 0.8 precision gate with this prompt. As in runs 3 to 5, 
 is findings on defects the fixtures carry without a label. The incidental finding on
 `adaptive-clean-control.swift` is the same in all four runs: the edit screen opens with an empty
 name.
+
+What changed since runs 7 and 8: the 0.9.0 text of the reviewer, of `review/01` to `review/03` and
+of several severity guides. No dimension row was sharpened against a miss on these fixtures. Two
+examples that repeated the `fixed-frame-row` fixture left `review/01` and `usability/05`. Runs 7 and
+8 had both opened those files, and both cited the section the `review/01` example named, which is not
+the label's owner section, so a gain on that label does not mean a better reviewer.
+
+### Runs 9 and 10, 2026-12-22 (17 fixtures, 24 labels, blind)
+
+`tests/corpus/blind-2026-12-22-run1.json` and `run2.json`: two dispatches of the 0.9.0 text, model class
+opus, Source mode, findings written to a file.
+
+| Text | Recall | Precision | CRITICAL and HIGH | Incidental on clean controls |
+|---|---|---|---|---|
+| 0.8.0 | 0.875, 0.917 | 0.553, 0.564 | 26, 26 | 1 and 0, 1 and 0 (tolerance 1) |
+| 0.9.0 | 0.875, 0.917 | 0.457, 0.537 | 22, 23 | 2 and 3, 1 and 2 (tolerance 1) |
+
+The new text finds as much, holds fewer merges and files more below HIGH. None of its findings on the clean
+controls flags a construct the references prescribe. Three are slips in the fixtures: the edit screen opens with
+an empty name, the chosen map style never reaches the map, and the corner snapping picks the wrong side in a
+right-to-left language. The other four are judgement at MEDIUM or LOW. Both runs name the lost sheet draft,
+which the scorer counts as a miss because they cite another section.
 
 ## Changing the corpus
 

@@ -410,7 +410,7 @@ Every widget/control/Live Activity surface renders through system chrome that is
 
 ## Severity guide
 
-CRITICAL: `openAppWhenRun` shipped on iOS 26 (deprecated path, may silently regress). HIGH: duplicated per-surface toggle logic that has already drifted between widget and control. MEDIUM: missing `.containerBackground` (blank widget) or a Live Activity `LiveActivityIntent` swapped for a plain `AppIntent`. LOW: reading `pushToken` once instead of observing `pushTokenUpdates`. HIGH: those same three APIs (`supplementalActivityFamilies`, `activityFamily`, `widgetAccentedRenderingMode`) gated behind `#available(iOS 26.0, *)` -- they are iOS 18.0+, and the gate strips the Apple Watch and accented renderings from every user below 26 with nothing in the build to show for it. MEDIUM: a compact Dynamic Island view with no `\.isDynamicIslandLimitedInWidth` branch on an iOS 27 floor.
+HIGH: `openAppWhenRun = true` in a widget or control extension, which throws at runtime on iOS 26, so the control does nothing; duplicated per-surface toggle logic that has already drifted between widget and control. MEDIUM: missing `.containerBackground` (blank widget) or a Live Activity `LiveActivityIntent` swapped for a plain `AppIntent`. LOW: reading `pushToken` once instead of observing `pushTokenUpdates`. HIGH: those same three APIs (`supplementalActivityFamilies`, `activityFamily`, `widgetAccentedRenderingMode`) gated behind `#available(iOS 26.0, *)` -- they are iOS 18.0+, and the gate strips the Apple Watch and accented renderings from every user below 26 with nothing in the build to show for it. MEDIUM: a compact Dynamic Island view with no `\.isDynamicIslandLimitedInWidth` branch on an iOS 27 floor.
 
 ## See also
 

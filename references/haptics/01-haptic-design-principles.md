@@ -8,7 +8,7 @@ Haptics are not decoration. A haptic communicates that something happened or tha
 |---|---|
 | Haptics confirm actions | Save succeeded, item deleted, threshold crossed |
 | Haptics complement -- never replace -- visual/audio | If the screen shows nothing, the haptic alone is meaningless |
-| Match haptic weight to action significance | Heavy haptic for irreversible action, light for minor toggle |
+| Match haptic weight to action significance | Heavy for what cannot be undone, medium for a reversible delete, light for a minor option |
 | Less is more | An app with 5 well-placed haptics beats one with 50 poorly-placed |
 | Check hardware capability, not user preference | `CHHapticEngine.capabilitiesForHardware()` reports DEVICE hardware support -- it cannot read the user's System Haptics toggle (Settings > Sounds & Haptics > System Haptics). There is no readable API for that preference; the OS silently no-ops haptics when it's off |
 | Test on real hardware | Simulator has no Taptic Engine; feel cannot be judged from code |
@@ -23,13 +23,13 @@ The two-column rule: haptics either CONFIRM or NOTIFY. Anything else is misuse.
 |---|---|---|
 | Successful async operation (save, send, sync) | `.success` | Confirms completion when visual focus may be elsewhere |
 | Failed async operation | `.error` | Communicates failure even when user looked away |
-| Toggle switch | `.selection` or `.impact(weight: .light)` | Confirms state change |
-| Destructive action confirmed | `.impact(weight: .medium)` | Weight communicates irreversibility |
-| Picker / segment change | `.selection` | Light tick for context switch |
+| Custom toggle (a system `Toggle` plays its own) | `.selection` or `.impact(weight: .light)` | Confirms state change |
+| Destructive action confirmed | `.impact(weight: .medium)`; `.heavy` when it cannot be undone | Weight communicates irreversibility |
+| Custom picker or segment change (system pickers play their own) | `.selection` | Light tick for context switch |
 | Pull-to-refresh completion | `.success` | Confirms fresh data |
 | Drag snap to grid / position | `.impact(flexibility: .rigid)` | Communicates alignment |
 | Long press threshold reached | `.impact(weight: .heavy)` | Confirms activation |
-| Slider crossing value boundary | `.selection` | Marks crossing a threshold |
+| Custom slider crossing a value boundary (a system `Slider` plays its own) | `.selection` | Marks crossing a threshold |
 | Reorder drop | `.impact(weight: .medium)` | Confirms drop |
 | Swipe action triggered | `.impact(weight: .medium)` | Confirms commit |
 | Notification arrival (foreground) | `.warning` or `.success` | Awareness without sound |
@@ -56,10 +56,10 @@ Action significance maps to haptic weight. `.impact(weight:)` and `.impact(flexi
 
 | Action significance | Haptic |
 |---|---|
-| Toggle a small UI option | `.selection` (lightest) |
+| Change a small option on a custom control | `.selection` (lightest) |
 | Tap an interactive element | `.impact(weight: .light)` |
 | Confirm a button press | `.impact(weight: .medium)` (default) |
-| Commit a destructive action | `.impact(weight: .heavy)` |
+| Commit a destructive action | `.impact(weight: .medium)`; `.heavy` when it cannot be undone |
 | Operation completed | `.success` |
 | Operation failed | `.error` |
 | Notification | `.warning` |
@@ -79,7 +79,7 @@ Action significance maps to haptic weight. `.impact(weight:)` and `.impact(flexi
 ```
 
 - Lightest tactile sensation
-- Use for: picker scroll, segment changes, list selection
+- Use for: custom pickers and segments, list selection
 - Communicates: "you crossed a boundary"
 
 ### Impact feedback
@@ -97,7 +97,7 @@ Action significance maps to haptic weight. `.impact(weight:)` and `.impact(flexi
 
 | Weight | Feel | Use case |
 |---|---|---|
-| `.light` | Subtle tap | Toggle switches, minor interactions |
+| `.light` | Subtle tap | Custom toggles, minor interactions |
 | `.medium` (default) | Moderate tap | Button presses, selections |
 | `.heavy` | Strong thud | Significant actions, confirmations |
 

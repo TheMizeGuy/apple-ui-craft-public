@@ -228,8 +228,8 @@ Every gotcha above that touches motion or transparency is developer-owned unless
 
 ## Severity guide
 
-- **CRITICAL**: a Reduce Motion gap the motion owner rates CRITICAL (a looping effect or a high-risk vestibular trigger with no gate; tiers and WCAG mapping in `references/accessibility/05-motion-accessibility.md#severity-guide`), a hand-rolled surface that ignores the user's Reduce Transparency setting, a missing launch-screen key on a 27.0-SDK build (rejection), or a `TabView` whose selection can land on a hidden tab (crash).
-- **HIGH**: a compile-time trap that blocks the fix entirely (`.identity` on `Animation`, get-only key injection) or a `.combine` misuse that silently drops VoiceOver content.
+- **CRITICAL**: a Reduce Motion gap the motion owner rates CRITICAL (a looping effect or a high-risk vestibular trigger with no gate; tiers and WCAG mapping in `references/accessibility/05-motion-accessibility.md#severity-guide`), a missing launch-screen key on a 27.0-SDK build (rejection), or a `TabView` whose selection can land on a hidden tab (crash).
+- **HIGH**: a hand-rolled translucent surface that ignores the user's Reduce Transparency setting, a compile-time trap that blocks the fix entirely (`.identity` on `Animation`, get-only key injection) or a `.combine` misuse that silently drops VoiceOver content.
 - **MEDIUM**: a performance anti-pattern with a measurable hitch (shadow radius animation, `.animation` on a scroll container, a `Timer` running behind a sheet).
 - **LOW**: a craft/consistency gap a sibling-triage pass would catch before it reaches review.
 

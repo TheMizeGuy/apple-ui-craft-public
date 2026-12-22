@@ -1,23 +1,8 @@
 # apple-ui-craft
 
-A team of specialist agents embodying a principal Apple UI engineer. Designs, reviews, optimizes, and crafts iOS UI so it feels like Apple built it. Liquid Glass done correctly. Springs that settle naturally. Haptics that confirm without fatiguing. Accessibility built in. Platform integration that makes the app feel like it belongs on the home screen.
+A Claude Code plugin that designs, reviews and improves iOS interfaces so that they feel like Apple's own. It asks whether people will love the UI. Its sibling [`ios-code-review`](https://github.com/TheMizeGuy/ios-code-review) asks whether Apple will accept the app and whether the code is sound. Run both before shipping.
 
-New here? The [Usage Guide](USAGE.md) walks through every skill with worked invocations. The [Architecture](ARCHITECTURE.md) has the full file map.
-
-## What this plugin does
-
-Bridges the gap between "code that compiles" and "UI that feels right." Existing iOS review tools (including [`ios-code-review`](https://github.com/TheMizeGuy/ios-code-review)) cover App Store compliance, privacy, security, and engineering correctness. This plugin covers the CRAFT layer:
-
-- Visual design quality (HIG, Liquid Glass, typography, color, navigation)
-- Animation feel (spring physics, interruptibility, timing, purpose)
-- Haptic design (when, where, what type, intensity)
-- Accessibility excellence (VoiceOver, Dynamic Type, contrast, motor, motion, localization, cognitive/hearing)
-- Performance smoothness (60-120fps, no hitches, efficient rendering, launch cost)
-- Platform integration depth (widgets, Live Activities, App Intents, Apple Intelligence, WebView) and cross-platform reach (iPadOS, watchOS, tvOS, macOS/Catalyst, visionOS, CarPlay)
-
-Run `ios-code-review` for "will Apple accept this?" Run `apple-ui-craft` for "will users love this?"
-
-Targets **iOS 26 and iOS 27** (Liquid Glass, `.sensoryFeedback`, `@Observable`, App Intents, Foundation Models, and the iOS 27 toolbar, reorder, Siri AI and MetricKit surfaces). iOS 27.0 APIs lead where they are the right tool, gated with an iOS 26 fallback; only still-beta point-release symbols (iOS 27.1/27.2) are fenced. Availability floors are Context7-verified and centralized in `references/_scaffolding/version-floor-registry.md`.
+It covers visual design and Liquid Glass, motion, haptics, accessibility, performance, app icons, and integration with the system and the other Apple platforms. It targets iOS 26 and iOS 27, in SwiftUI first and UIKit too. An iOS 27 API leads where it is the right tool, with an iOS 26 fallback beside it.
 
 ## Installation
 
@@ -35,118 +20,44 @@ After restart, verify with `claude plugin list`. Updates ship through the same c
 
 Manual alternative: `git clone https://github.com/TheMizeGuy/apple-ui-craft-public.git` and load with `claude --plugin-dir <path>`.
 
+The plugin is Markdown: there is nothing to build or configure. With Xcode installed, the agents check every API they suggest against the iOS SDK. Two more command line tools help when they are there: `ctx7` for Apple's documentation, and `axe` for element frames from a simulator.
+
 ## Skills
 
-| Skill | Triggers | Specialists |
+Describe the task, or type the skill's name.
+
+| Skill | Ask for it with | Agents |
 |---|---|---|
-| `apple-ui-craft:design-ios` | "design a [screen/flow/component]", "build me a [screen]" | architect (+ a11y pass) |
-| `apple-ui-craft:review-ios-ui` | "review my iOS UI", "check this screen", "HIG review" | up to 3 (visual + motion + a11y) |
-| `apple-ui-craft:optimize-ios-ui` | "optimize animations", "fix scroll jank", "add haptics" | up to 2 (animation-haptics + performance) |
-| `apple-ui-craft:craft-ios-ui` | "make this feel Apple-native", "full UI pass", "make this god tier" | 5 + team lead |
-| `apple-ui-craft:audit-accessibility` | "audit my app for accessibility", "VoiceOver review", "WCAG check" | accessibility (solo, deep) |
-| `apple-ui-craft:integrate-platform` | "make my app feel native beyond the UI", "should I build a widget/Live Activity?" | platform (solo) |
+| `design-ios` | "design a settings screen", "build me a list-to-detail flow", "design the app icon" | architect, and one accessibility audit |
+| `review-ios-ui` | "review my iOS UI", "does this feel like an Apple app?" | up to 3: visual and flow, motion and haptics, accessibility |
+| `optimize-ios-ui` | "my animations feel sluggish", "fix the scroll jank", "where do I need haptics?" | up to 2: motion and haptics, performance |
+| `audit-accessibility` | "audit my app for accessibility", "WCAG check" | accessibility |
+| `integrate-platform` | "should I build a widget?", "bring my app to the Apple Watch" | platform |
+| `craft-ios-ui` | "full UI pass", "make this feel Apple-native" | all 5 |
 
-## Specialist agents
+A review covers the changes on the current branch. Name a file, a folder, `staged`, `pr` or `all` for something else.
 
-| Agent | Domain |
-|---|---|
-| `apple-ui-architect` | Greenfield design + production SwiftUI |
-| `apple-ui-reviewer` | HIG + visual + Liquid Glass audit |
-| `animation-haptics-engineer` | Motion, interaction/feel, tactile feedback |
-| `accessibility-engineer` | VoiceOver, Dynamic Type, motion, localization, full a11y, App Store Accessibility Nutrition Label readiness |
-| `performance-engineer` | SwiftUI rendering, scroll, state, launch, memory |
-| `platform-engineer` | Widgets, Live Activities, App Intents and Siri AI, Apple Intelligence + cross-platform |
-| `craft-team-lead` | Inlined `general-purpose` orchestrator for `craft-ios-ui`; Agent access depends on runtime grants and nesting depth |
+## What you get
+
+Each finding has a severity (CRITICAL, HIGH, MEDIUM, LOW, NIT), a place in the code, what it costs the person using the app, the evidence, and the fix. On a diff, defects that were there before are listed apart. The definitions are in `references/review/01-finding-format.md`.
+
+A review changes nothing in the project. A request to improve the UI applies the fixes and leaves taste, product behaviour and new integrations to you.
+
+The agents read the source, and any screenshots or traces your session has. Ask for a driven review to have one of them run the app in a simulator.
+
+Some things cannot be judged from the evidence at hand, and the report says so instead of calling them clean. Task flow needs a sequence, adaptive layout needs a size change, and speed needs a measurement. A Simulator cannot show haptic feel, real hitches, what VoiceOver does, or a launch crash that only devices have.
+
+## Questions
+
+**Which model runs this?** The one your session chooses. The plugin pins no model and no effort level.
+
+**What if my app has its own design system?** It wins. A consistent system that differs from Apple's defaults is not a defect, and a `DESIGN.md` in the project is read as the record of it. It excuses no accessibility defect.
+
+**Can I trust the APIs it suggests?** Models know recent Apple APIs badly, so the agents look each one up in the installed SDK, or in Apple's documentation, before it goes into a fix. `references/_scaffolding/version-floor-registry.md` holds the version each API needs and a list of names that do not exist, taken from Apple's symbol metadata and the shipping SDK.
 
 ## Reference library
 
-A self-contained reference library in 13 content domains plus `_scaffolding`. The [`ARCHITECTURE.md`](ARCHITECTURE.md) tree is the authoritative file list, and its reference inventory holds the per-domain file counts.
-
-```
-references/
-├── design/          philosophy, Liquid Glass, typography, color, SF Symbols, layout,
-│                    navigation, adaptive-iPad, Swift Charts, media, text/canvas
-├── animation/       fundamentals, spring physics, advanced animators, transitions,
-│                    gesture-driven, scroll-driven effects, motion choreography
-├── interaction/     the FEEL layer: interruptibility, fluid transitions, direct
-│                    manipulation, gesture disambiguation, press feedback, custom controls
-├── haptics/         design principles, SensoryFeedback, Core Haptics, sound/audio UX
-├── accessibility/   VoiceOver, Dynamic Type, visual, motor, motion, localization/RTL,
-│                    cognitive/hearing/assistive, the WCAG 2.2 A/AA mapping
-├── patterns/        screen archetypes, gotchas, forms, onboarding, loading/empty/error,
-│                    modality, settings, feedback, paywall/StoreKit, auth, drag-drop
-├── performance/     rendering, scroll/list, launch/memory, state architecture,
-│                    display/ProMotion, concurrency, build performance, SwiftData UI
-├── platform/        widgets/Live Activities, App Intents, controls/StandBy, system
-│                    surfaces, maps, Apple Intelligence, WebView, app clips, scene lifecycle
-├── cross-platform/  iPadOS, watchOS, tvOS, macOS/Catalyst, visionOS, CarPlay
-├── usability/       can a person FINISH the task: task flows and journeys, forms and
-│                    error recovery, navigation and information architecture, states/
-│                    feedback/affordances, the adaptive review method
-├── review/          HOW to review: the canonical finding format, the evidence pipeline,
-│                    density and economy (the waste dimension), and the run-artifact
-│                    contracts (review ledger + CI verdict)
-├── exemplars/       end-to-end worked screens (glass, motion+haptics, a11y, perf, platform)
-├── methodology/     component API design, previews/QA, Apple sample teardowns, what's-new log
-└── _scaffolding/    file template, the single version-floor registry, and the shared
-                     dispatch protocol
-```
-
-The **version-floor registry** (`_scaffolding/version-floor-registry.md`) is the single source of truth for availability floors, deprecated APIs, and the PHANTOM list -- APIs that do not exist and must never be emitted. Every reference file cites it rather than restating floors.
-
-## Severity scale
-
-Canonical definition, along with the finding template, the confidence enum, and
-the dimension registry: `references/review/01-finding-format.md`.
-
-| Tag | Meaning |
-|---|---|
-| CRITICAL | Breaks user experience (a11y blocker, < 44pt touch target, ungated looping or vestibular-trigger motion, Liquid Glass obscuring content, content unreachable in a supported configuration, irreversible destruction with no confirmation and no undo) |
-| HIGH | Degrades experience noticeably (wrong navigation, missing haptics, animation fights user, no Reduce Motion support on a transition, input lost on back or termination, a missing empty or error state, clipping at accessibility text sizes, an iPad running a stretched phone layout) |
-| MEDIUM | Quality gap (suboptimal spring, generic spacing, missing SF Symbol) |
-| LOW | Polish (slightly better timing, additional haptic surface) |
-| NIT | Taste preference (sparing). Waste with no measurement attached belongs here |
-
-Findings also carry a confidence class -- Hard defect, Quality defect, Pattern
-smell, or Taste note -- because severity and confidence are different questions.
-A hard defect can be LOW, and a quality defect can be HIGH.
-
-## Some dimensions cannot be judged from one screenshot
-
-Task flow, information architecture, error recovery, adaptive layout under
-Dynamic Type, animation feel, and performance need a sequence, a configuration
-change, or a measurement. When the available evidence cannot show them, the
-review returns **NOT ASSESSED** for those dimensions rather than a clean verdict.
-A clean verdict from a single static frame is a false negative on exactly the
-defect class a static frame cannot contain, so the plugin declines to give one.
-Every report states its evidence mode and coverage as its first line. A Simulator
-run says what it could not show: haptic feel, real hitches, VoiceOver behaviour
-and the device-only launch crash go on an `Untested:` line instead of a clean
-verdict.
-
-## Hard rules
-
-1. Read-only review by default. Findings advisory; orchestrator applies on user OK.
-2. Cite what decided it. A finding that rests on a rule or threshold points to its `references/` file:section; one the code or a measurement proves needs no citation.
-3. Show code. Concrete current -> suggested rework, verbatim-applicable.
-4. Apple-native or nothing. Every suggestion makes the app feel MORE first-party.
-5. Springs over curves. Default spring; justify any timing curve.
-6. Haptics are intentional. Never decoration.
-7. Never a clean verdict on a dimension the evidence could not see.
-8. Measured claims carry the measurement. Geometry from element frames, contrast from resolved colour values, performance from Instruments -- never a pixel estimate or a sampled screenshot colour.
-9. No AI slop. Direct, specific, authoritative.
-
-## Dispatch
-
-The session that runs a skill chooses the model for each agent it dispatches; nothing here pins a model or an effort level. On a wide scope, the skills split evidence collection from grading and fan out the collection. The shared dispatch mechanics live in `references/_scaffolding/dispatch-protocol.md`; the user-facing explanation is [`USAGE.md` -- How the skills fan out](USAGE.md#how-the-skills-fan-out).
-
-## Backed by
-
-- An iOS Development knowledge vault, distilled into the reference library
-- A version-floor registry verified against Apple's symbol metadata (iOS 13 through iOS 27, with the 27.1/27.2 beta tier fenced)
-- GoodMem, when configured, for an optional query of prior debugging and audit findings
-- Context7, through its `ctx7` CLI when installed, for live Apple framework docs
-- XcodeBuildMCP, when available, for the Runtime evidence mode: build, run, `snapshot_ui` geometry, driven sequences
+`references/` is the plugin's knowledge, one domain to a folder: design, animation, interaction, haptics, accessibility, patterns, performance, platform, cross-platform, usability, review, exemplars and methodology. The exemplars are drafts: they were never compiled here. [`ARCHITECTURE.md`](ARCHITECTURE.md) says which file owns which rule.
 
 ## Acknowledgements
 

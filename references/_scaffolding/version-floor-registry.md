@@ -1,25 +1,33 @@
 # Version-floor registry
 
-The single source of truth for availability floors. When a file and this registry disagree, fix the file. Sources: Apple's DocC symbol metadata (`metadata.platforms`: `introducedAt`, `beta`, `deprecatedAt`) plus the iOS & iPadOS 27 and Xcode 27 release notes, re-verified 2026-09-22; the iOS 26.x and older tables from a 2026-07-03 audit. **iOS 27.0 shipped 2026-09-14** with Xcode 27, Swift 6.4 and the other platforms' 27 releases. **Two point releases are in developer beta:** iOS 27.1 (the iPhone Duo surface; DocC flags its symbols `beta: true`) and iOS 27.2 (Apple's "iOS & iPadOS 27.2 Beta 2" release notes). Apple's documentation stamps soft deprecations (`API_TO_BE_DEPRECATED`) with the newest SDK, currently 27.2 -- `NavigationView` carries the same stamp -- so a "deprecated 27.2" label means "prefer the replacement", not a 27.2 event. Only 27.0 stamps mark an iOS 27 change.
+The single source of truth for availability floors. When a file and this registry disagree, fix the file. Sources: Apple's DocC symbol metadata (`metadata.platforms`: `introducedAt`, `beta`, `deprecatedAt`) and the iOS & iPadOS 27 and Xcode 27 release notes, read 2026-09-22; for iOS 27.1 to 27.3, DocC and the iOS 27.3 SDK, read 2026-12-22; iOS 26.x and older, a 2026-07-03 audit. iOS 27.0, 27.1, 27.2 and 27.3 have shipped, the last with Xcode 27.3 on 2026-12-14. Apple's documentation stamps soft deprecations (`API_TO_BE_DEPRECATED`) with whichever SDK is newest, `NavigationView` among them, so a deprecation dated to the current point release means "prefer the replacement", not a change in that release. Only 27.0 stamps mark an iOS 27 change.
 
 ## How to gate
 
 - **iOS 27.0 APIs are current.** When one is the right tool it is the primary example. The deployment target decides the gate: an app that still supports iOS 26 wraps the call in `if #available(iOS 27, *)` and ships a real iOS 26 fallback beside it.
 - **Toolchain changes have no runtime gate.** Some iOS 27 changes need Xcode 27 to compile but run on older OSes (the `@State` macro, `ContentBuilder`, item/error alerts). Say "Xcode 27" for these, never `#available`.
 - **Rebuild changes bite without a code change.** Several behaviors switch on when an app is *built with* the 27.0 SDK, whatever its deployment target (table below). A review of a project moving to Xcode 27 checks these first.
-- **Beta tier: iOS 27.1 and 27.2.** Symbols Apple still labels beta gate on their own minor (`#available(iOS 27.1, *)`), carry a `// beta: verify against the installed SDK` comment, and stay out of primary examples until they ship.
+- **Point releases gate on their own minor.** A symbol from 27.1, 27.2 or 27.3 sits behind `#available(iOS 27.1, *)` and so on, with a real path for older versions beside it. A 27.0 check does not satisfy it, so the call does not compile.
+- **A symbol from a release still in beta stays out of primary examples.** The SDK of a released Xcode decides what has shipped, before this table does: look the symbol up in the `arm64e-apple-ios.swiftinterface` of SwiftUI or SwiftUICore under `xcrun --sdk iphoneos --show-sdk-path`.
 
-## iOS 27.1 (developer beta -- iPhone Duo)
+## iOS 27.1 to 27.3
 
-Apple's SwiftUI updates page lists these under "September 2026", which reads like the shipped delta and is not: every symbol is `introducedAt 27.1, beta: true`, iOS/iPadOS only. The HIG "Designing for iPhone Duo" page (added 2026-09-09) is already live, and its guidance -- side-mounted bars on the outer display, content that survives the hinge -- applies to layout decisions now.
+27.1 is the iPhone Duo release. Its guidance is the HIG page "Designing for iPhone Duo": side-mounted bars on the outer display, content that survives the hinge.
 
-| API | Note |
-|---|---|
-| `ArrangementView` / `ArrangementViewStyle` (`.split`, `.overlay`) and the split/overlay arrangement modifiers | Folded/unfolded layout arrangements |
-| `ReservedRegion`, `GeometryProxy.reservedRegions(kind:options:layoutDirectionBehavior:)` | Hinge-aware layout regions |
-| `onHingeChange(isEnabled:_:)`, `DeviceHinge`, `DeviceHingeContext`, `CameraCaptureAccessory` | Hinge state; outer-display camera accessory |
-| `toolbarVerticalEdge`, `toolbarVerticalBehavior(_:)`, `ToolbarItemAxisBehavior`, `ToolbarVerticalCompressionBehavior` | Side-mounted bars on the Duo; sheets present bars vertically there, inspectors never do |
-| `AVMediaCharacteristic.signLanguageInterpretationForAccessibility` (27.1), `ATTrackingManager.requestTrackingAuthorization(usingExpandedInterface:...)` (27.2), `AVCaptureDeviceDirectionCoordinator` (27.1-era) | Beta outside the Duo surface |
+| API | Floor and platforms | Note |
+|---|---|---|
+| `ArrangementView` / `ArrangementViewStyle` (`.split`, `.overlay`) and the split/overlay arrangement modifiers | 27.1 all platforms | Folded/unfolded layout arrangements. UIKit: `UIArrangementViewController` |
+| `ReservedRegion`, `GeometryProxy.reservedRegions(kind:options:layoutDirectionBehavior:)` | 27.1 all platforms | Hinge-aware layout regions |
+| `onHingeChange(isEnabled:_:)`, `DeviceHinge`, `DeviceHingeContext` | 27.1 all platforms | `DeviceHingeContext.hinge` is nil on a device without a hinge. UIKit: `UIHingeInteraction` |
+| `CameraCaptureAccessory` | 27.1 iOS/iPadOS | Outer-display content during camera capture. UIKit: `UISceneAccessory.cameraCapture(sceneConfiguration:)` |
+| `toolbarVerticalEdge`, `toolbarVerticalBehavior(_:)`, `ToolbarItemAxisBehavior`, `ToolbarVerticalCompressionBehavior` | 27.1 all platforms; the cases other than `.automatic` and `.disabled` are iOS/iPadOS/Catalyst | Side-mounted bars on the Duo; sheets present bars vertically there, inspectors never do |
+| `AVCaptureDeviceDirectionCoordinator` (AVKit) | 27.1 iOS/iPadOS/Catalyst; tvOS and visionOS 27.3 | Which way each camera faces in the current pose |
+| `AVMediaCharacteristic.signLanguageInterpretationForAccessibility` | 27.1 all platforms | Marks a sign-language track or selection option |
+| `ATTrackingManager.requestTrackingAuthorization(preferExpandedInterface:additionalInformationAction:completionHandler:)` | 27.2 iOS/iPadOS/Catalyst | The expanded tracking prompt for the EU; elsewhere it acts as the older call. Purpose string with Markdown: `NSUserTrackingMarkdownUsageDescription` |
+| `toolbarTitleAlignment(_:)` (`.automatic`, `.leading`, `.center`) | 27.2 iOS/iPadOS/Catalyst | Alignment of the navigation bar's title |
+| `toolbarContainerBehavior(_:)` | 27.3 all platforms; `.local` iOS/iPadOS/Catalyst only | Whether a container collects its children's toolbar content into its own bar |
+| `scrollGestureAxisLock(_:)` (`.automatic`, `.directional`, `.disabled`) | 27.3 -- not tvOS | Whether a scroll view locks a drag to one axis |
+| `draggable(_:)` / `draggable(_:containerNamespace:)` for `Identifiable` items | 27.3 -- not tvOS/watchOS | Keeps the dragged item's identity |
 
 ## iOS 27.0 (shipped 2026-09-14)
 
@@ -56,7 +64,7 @@ Apple's SwiftUI updates page lists these under "September 2026", which reads lik
 | `WidgetFamily.systemExtraLargePortrait` | 27.0 iOS/iPadOS/Catalyst/macOS; visionOS 26.0 (earlier) -- not watchOS/tvOS | WidgetKit's only 27.0 addition; ActivityKit has none |
 | `EnvironmentValues.isDynamicIslandLimitedInWidth` | 27.0 iOS/iPadOS/Catalyst | Dynamic Island in landscape |
 | Now Playing framework (`MediaSession`, `MediaCommand`, ...) | 27.0 all platforms | Supersedes `MPNowPlayingInfoCenter` for new work |
-| Scene accessories: SwiftUI `sceneAccessory(content:)` + `ExternalNonInteractiveAccessory` (iOS/iPadOS); UIKit `UISceneAccessory` (+ Catalyst) | 27.0 | Camera-capture accessory is 27.1 beta |
+| Scene accessories: SwiftUI `sceneAccessory(content:)` + `ExternalNonInteractiveAccessory` (iOS/iPadOS); UIKit `UISceneAccessory` (iOS/iPadOS; Apple's documentation also lists Catalyst, where the SDK marks it unavailable) | 27.0 | The camera-capture accessory is 27.1 |
 | `UISceneClosureConfirmation`, `UIWindowSceneDelegate.supportedInterfaceOrientations(for:)`, `UIWindowScene.displayLink(...)`, `UIApplication.systemPrefersReducedResourceUsage` | 27.0 (see per-symbol platforms) | Per-scene orientation, closure confirmation, frame pacing, low-resource mode |
 | `UNMutableNotificationContent.appEntityIdentifiers` | 27.0 all platforms | Ties a notification to App Intents entities |
 | WebKit: `WebPage.FormInfo` + `NavigationDeciding.willSubmit(formInfo:)`, `WebPage.NavigationPreferences` additions | 27.0 -- not tvOS/watchOS | `WebPage.ImmersiveEnvironment` is visionOS 27 only |
@@ -151,7 +159,7 @@ Apple's SwiftUI updates page lists these under "September 2026", which reads lik
 
 ## PHANTOM -- never emit, even to refute
 
-`Glass.thin` / `Glass.thick` · `@Environment(\.tintMode)` / `TintMode` · `@Environment(\.safeAreaInsets)` · "Sequoia Glass" (macOS 26 = Tahoe) · `@Equatable` view macro · `MXAnimationMetric.hitchTimeRatio` · `SWIFT_CROSS_MODULE_OPTIMIZATION` build setting (use `OTHER_SWIFT_FLAGS -cross-module-optimization`) · `WebView.BackForwardList` (it is `WebPage.BackForwardList`) · `PayWithApplePayButtonPaymentAuthorizationChangePhase` (no "Change"; cases `willAuthorize` / `didAuthorize(payment:resultHandler:)` / `didFinish`) · `MACaptionAppearanceGetForegroundColor` (Copy-rule: `MACaptionAppearanceCopyForegroundColor` returning `Unmanaged<CGColor>`) · `toolbarMinimizeBehavior(_:for:)` / `ToolbarMinimizeBehavior` (WWDC26 beta name, renamed before release: `toolbarMinimizationBehavior` / `ToolbarMinimizationBehavior`) · `ScrollHitchTimeMetric` / `MetricResult.scrollHitchTime(_:)` (in the iOS 27 betas, removed before release -- a missing-symbol crash; use `HitchTimeMetric`) · `ResultsSectionCollection` (never existed; SwiftData's sectioned type is `SectionedResults<Element, String>`) · `ReorderDifference.apply(to:)` / `Array.apply(_:)` (SwiftUI ships no reorder mutation helper; the app writes it from `sources` + `destination`) · `.draggable(configuration:)` (the API is the separate `.dragConfiguration(_:)` modifier) · `DragSession.draggedItemIDs(type:)` (it is `draggedItemIDs(for:)`) · `preferredSubscriptionPricingTerms` (no such StoreKit API)
+`Glass.thin` / `Glass.thick` · `@Environment(\.tintMode)` / `TintMode` · `@Environment(\.safeAreaInsets)` · "Sequoia Glass" (macOS 26 = Tahoe) · `@Equatable` view macro · `MXAnimationMetric.hitchTimeRatio` · `SWIFT_CROSS_MODULE_OPTIMIZATION` build setting (use `OTHER_SWIFT_FLAGS -cross-module-optimization`) · `WebView.BackForwardList` (it is `WebPage.BackForwardList`) · `PayWithApplePayButtonPaymentAuthorizationChangePhase` (no "Change"; cases `willAuthorize` / `didAuthorize(payment:resultHandler:)` / `didFinish`) · `MACaptionAppearanceGetForegroundColor` (Copy-rule: `MACaptionAppearanceCopyForegroundColor` returning `Unmanaged<CGColor>`) · `toolbarMinimizeBehavior(_:for:)` / `ToolbarMinimizeBehavior` (WWDC26 beta name, renamed before release: `toolbarMinimizationBehavior` / `ToolbarMinimizationBehavior`) · `ScrollHitchTimeMetric` / `MetricResult.scrollHitchTime(_:)` (in the iOS 27 betas, removed before release -- a missing-symbol crash; use `HitchTimeMetric`) · `ResultsSectionCollection` (never existed; SwiftData's sectioned type is `SectionedResults<Element, String>`) · `ReorderDifference.apply(to:)` / `Array.apply(_:)` (SwiftUI ships no reorder mutation helper; the app writes it from `sources` + `destination`) · `.draggable(configuration:)` (the API is the separate `.dragConfiguration(_:)` modifier) · `DragSession.draggedItemIDs(type:)` (it is `draggedItemIDs(for:)`) · `preferredSubscriptionPricingTerms` (no such StoreKit API) · `requestTrackingAuthorization(usingExpandedInterface:...)` (the iOS 27.2 beta spelling; it shipped as `preferExpandedInterface:`)
 
 ## Build-tool floors (performance/07 cites this)
 

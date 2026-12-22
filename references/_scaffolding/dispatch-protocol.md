@@ -1,97 +1,64 @@
 # Dispatch protocol
 
-Shared dispatch mechanics for every apple-ui-craft skill. Skills state WHAT to scope; this file
-states HOW to dispatch. The last section, the optional memory query, is the one part the agents
-read too.
+What every skill in this plugin shares: the scope, how work goes to an agent, what evidence goes
+with it, and what happens to the result.
 
-## Dispatch policy
+## Scope
 
-1. **The session picks the model for each dispatch.** Nothing in this plugin sets a model or
-   an effort level: agent frontmatter carries no model pin, and no skill or agent names one.
-2. **Judgment happens where the whole picture is.** Severity calibration across screens,
-   dedup, conflict resolution, rankings, and apply/no-apply decisions need every result in
-   view, so they happen where the results come together: each specialist grades its own
-   dimension, and the merge reconciles them. An evidence sweep on a wide scope sees only its
-   slice, so it returns what it found rather than a verdict.
-3. **Output goes in the final message**, whatever its length. A read-only agent writes no
-   report file. Captures and other artifacts that cannot travel in a message go in a run
-   directory outside the reviewed repository
-   (`references/review/02-evidence-pipeline.md#run-directory`), and the message gives its
-   absolute path.
+The scope is what the request names: a screen, a file, a directory, `staged`, `pr` with or without a
+number, or `all`, which is the whole project without generated code and packages. When it names
+nothing, the scope is the current branch against its merge base, uncommitted and untracked files
+included. If that is empty too, ask what to look at.
 
-## Dispatch mechanics
+## Sending work
 
-- The skills dispatch specialists by their plugin name (`apple-ui-craft:<agent>`). The
-  exception is `craft-ios-ui`: `craft-team-lead` needs the `Agent` tool to dispatch its team,
-  and `Agent` access depends on runtime tool grants and nesting depth, so the lead is
-  dispatched as `general-purpose` with its agent-file body inlined as the prompt prefix.
-- The lead also inlines each of its five specialists' bodies under `general-purpose`. That drops
-  the specialist's read-only tool grant, so the read-only rule in its body is what keeps it
-  read-only: inline the body whole.
+Dispatch each agent by its plugin name, `apple-ui-craft:<agent>`, all of them in one message. They
+find the reference library themselves. An agent knows nothing of this conversation, so give it:
 
-```
-Agent({
-  subagent_type: "general-purpose",
-  prompt: "<body of agents/apple-ui-reviewer.md>\nPLUGIN ROOT: <abs-path>\nREFERENCES: <abs-path>/references/  SCOPE: <files>",
-  description: "Apple UI review"
-})
-```
+- the request in the user's words
+- its files, or the diff with the base it is measured against
+- which other agents look at the same files, so that `apple-ui-reviewer` leaves the accessibility
+  and motion checks to them
+- the deployment target, and the paths of the project's own UI rules
+- the path of `DESIGN.md` or `PRODUCT.md` when the project has one. What it documents is a choice,
+  not an oversight, though it excuses no accessibility defect
+- the paths of the captures this change already has
+- what is already decided, so that it does not reopen it
 
-- Every dispatch prompt carries `PLUGIN ROOT: <abs>` and `REFERENCES: <abs>/references/`;
-  a specialist that cannot resolve `references/` reviews from memory and says so.
-- A small stage can run inline in the main context, still read-only. The author of a change does
-  not review it alone: the session or agent that wrote it dispatches at least one specialist, or,
-  when it cannot dispatch, reports its result as a self-check and writes no review ledger.
+When a scope is too large for one careful reading, split it into groups of screens and send each
+agent once per group.
 
-## Fan-out
+The author of a change does not review it alone. If you wrote it, at least one agent looks at it; if
+you cannot dispatch, call your result a self-check.
 
-- Size the team before dispatching it and say the count. On a diff, read the diff first and
-  dispatch the specialists whose dimensions it can change; the report names the others as
-  unaffected, with the reason, and gives them no verdict. When unsure whether the diff reaches a
-  dimension, dispatch it.
-- Split a scope only when one agent cannot read it carefully, into groups of related screens,
-  surfaces, component families or files, inside any agent ceiling the session's rules set.
-- Every dispatch loop carries a hard iteration cap.
-- Agents writing files in parallel use `isolation: "worktree"`; read-only sweeps do not.
+## Evidence
 
-## What a dispatch prompt carries
+Agents work from the source and the captures you name, and build or boot nothing unless their prompt
+says so: several reviewers doing that at once can stall the machine and the builds beside them. When
+the user asks for a driven review, boot one simulator, on the machine the project's rules name, and
+put `SIMULATOR: <UDID>` in one agent's prompt; the others get its captures. A device goes to one
+agent in the same way.
 
-Every specialist prompt inlines this much (the invoking skill adds its dimension-specific
-items on top):
+Hand over the element frames with a capture (`axe describe-ui --udid <UDID>`): a size or a position
+cannot be judged from the image.
 
-1. The exact file or surface set the agent owns -- non-overlapping -- and the deliverable
-   format.
-2. Absolute paths of the reference files for its dimension, plus
-   `references/_scaffolding/version-floor-registry.md`.
-3. Whether it is collecting evidence or forming a verdict, so it knows which one to return.
-4. What to do when blocked: on genuine spec ambiguity or a step that will not yield, report
-   the blocker, the options, and a recommendation instead of guessing.
+## Putting it together
 
-## Reading what comes back
+- The same defect from two agents is one finding. Keep the fuller one, at the grade of the agent
+  whose dimension it is (`references/review/01-finding-format.md#dimension-registry`). Taking the
+  higher grade every time turns polish into blockers.
+- Open the cited lines of every CRITICAL and HIGH finding before you act on it or pass it on. Those
+  hold a merge, and a wrong one costs a round.
+- On a diff, defects that were there before go in a list of their own and decide nothing.
+- When two agents pull in opposite directions, recommend one and say what it costs. A measured hitch
+  outranks a preference for a livelier spring.
+- What nobody could see stays not assessed. It is never reported as clean.
+- An empty, cut-off or refused answer is a failed dispatch, not a clean review. Send it once more. If
+  it fails again, review that part yourself or report it as not reviewed.
 
-Spot-check the claims against the files before anything reaches the user, and read the
-`git diff` when the agent wrote files. A dispatch has failed when its result has a gap you
-can name, or when it brings back nothing to check: a refusal, an empty or cut-off final
-message, a tool or API error. Nothing back is a failed dispatch, never a clean review.
-Re-dispatch a failed dispatch once with the gap named; after an outright refusal, the
-session's own rules choose the model for that re-dispatch. On a second failure, do not try a
-third time: take the work over directly, or, when your own rules keep you from doing that work
-(an orchestrator that does not review), report the dimension as not reviewed, naming the agent
-and what came back. A verdict is never filled in for a dimension whose agent returned nothing.
+## Acting on it
 
-## Optional memory query
-
-Nothing in this plugin depends on a memory service, and no agent has to query one. When a
-GoodMem MCP is configured in the session and prior context on the project would help, an agent
-may run one `goodmem_memories_retrieve` query whose `message` names the project, the surface
-under review or design, and the technologies involved. What comes back is a lead to check
-against the code, never a finding. Skip the query when the tool is missing or the call fails,
-and do not report the skip.
-
-Fill in your own space IDs below.
-
-| Space | ID | Holds |
-|---|---|---|
-| Learnings | `<your-goodmem-learnings-space-id>` | Cross-project debugging and audit findings |
-| AppleUICraft | `<your-goodmem-project-space-id>` | The iOS research corpus this reference library was distilled from |
-| UserContext | `<your-goodmem-usercontext-space-id>` | The owner's stated preferences; useful for design work |
+A request to review ends with the report, and nothing in the project changes. When you are checking
+your own change, or the request was to improve the UI, fix what is real and carry on. Leave the user
+the choices that are theirs: taste, product behaviour, a new integration, a departure from the
+project's design system.
