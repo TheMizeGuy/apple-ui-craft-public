@@ -8,7 +8,7 @@ description: |-
 
 ## Dispatch
 
-This skill dispatches one specialist, solo, with the full platform + cross-platform reference set. Resolve the plugin root first: `${CLAUDE_PLUGIN_ROOT}` is substituted with this plugin's install root when the skill loads (fallback: the parent of this skill's base directory, two levels up from `skills/integrate-platform/SKILL.md`). Every dispatch carries `PLUGIN ROOT: <root>` and `REFERENCES: <root>/references/` so the specialist can resolve every `references/...` path it is told to read -- without those lines it reviews from memory and says so.
+This skill dispatches one specialist, solo, with the full platform + cross-platform reference set. The plugin root is `${CLAUDE_PLUGIN_ROOT}`, substituted when the skill loads (fallback: two levels up from this skill's base directory). Every dispatch carries `PLUGIN ROOT: <root>` and `REFERENCES: <root>/references/`; without those lines the specialist reviews from memory.
 
 ```
 apple-ui-craft:platform-engineer
@@ -42,23 +42,19 @@ All findings are advisory. The user chooses what to build.
 
 ## Execution mode
 
-The session picks the model for each dispatch; the plugin sets no model or effort level. When the integration scope is small, run the audit inline in the main context instead of dispatching a separate agent -- without weakening the platform-engineer's read-only guarantee. Shared mechanics: `references/_scaffolding/dispatch-protocol.md`.
-
+The session picks the model for each dispatch. When the scope is small and you did not write the integration, you may run the audit inline, still read-only. Shared mechanics, and what an author who cannot dispatch reports: `references/_scaffolding/dispatch-protocol.md#dispatch-mechanics`.
 
 ## Review ledger (write it, without asking)
 
-At the end of every run, write `.claude/apple-ui-craft/last-review.json` in the
-REVIEWED repo, and read any existing one first to produce a delta report (NEW /
-RESOLVED / STILL OPEN / REGRESSED / IMPROVED). Schema, matching rules, and the
-two fields that stop a narrow run from erasing a wide one (`dimensions` and
-`notAssessed`): `references/review/04-run-artifacts.md#review-ledger-schema-v1`.
-
-A missing or unreadable ledger is an empty prior run, never an error. A ledger
-from a different scope is not a prior run for this scope.
+At the end of every run but a self-check, read any existing
+`.claude/apple-ui-craft/last-review.json` in the REVIEWED repo, report the delta against it
+(NEW / RESOLVED / STILL OPEN / REGRESSED / IMPROVED), and write the new one. Schema, matching
+rules, and what counts as a prior run:
+`references/review/04-run-artifacts.md#review-ledger-schema-v1`.
 
 ## Fanning out on a wide scope
 
-An app with many existing surfaces splits into a census and a ranking pass. Dispatch mechanics: `references/_scaffolding/dispatch-protocol.md`. On an ordinary scope, run the standard solo dispatch above unchanged.
+An app with many existing surfaces splits into a census and a ranking pass. Dispatch mechanics: `references/_scaffolding/dispatch-protocol.md`. On an ordinary scope, use the dispatch above.
 
 **Split of labor**
 

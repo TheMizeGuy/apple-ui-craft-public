@@ -26,14 +26,14 @@ No build step, no configuration. The plugin is Markdown-only: skills, agents, an
 
 Invoke a skill by describing your task in natural language, or by typing its `/`-name. Pick by intent:
 
-| You want to... | Skill | Specialists | Typical time |
-|---|---|---|---|
-| Create new UI from scratch | `design-ios` | architect (+ a11y pass) | 5-10 min |
-| Check existing UI quality | `review-ios-ui` | 3 (visual + motion + a11y) | 5-15 min |
-| Make motion + performance better | `optimize-ios-ui` | 2 (animation-haptics + performance) | 5-10 min |
-| The full multi-dimension pass | `craft-ios-ui` | 5 + team lead | 10-30 min |
-| A deep accessibility audit only | `audit-accessibility` | accessibility (solo, deep) | 5-15 min |
-| Find system-integration opportunities | `integrate-platform` | platform (solo) | 5-15 min |
+| You want to... | Skill | Specialists |
+|---|---|---|
+| Create new UI from scratch | `design-ios` | architect (+ a11y pass) |
+| Check existing UI quality | `review-ios-ui` | up to 3 (visual + motion + a11y) |
+| Make motion + performance better | `optimize-ios-ui` | up to 2 (animation-haptics + performance) |
+| The full multi-dimension pass | `craft-ios-ui` | 5 + team lead |
+| A deep accessibility audit only | `audit-accessibility` | accessibility (solo, deep) |
+| Find system-integration opportunities | `integrate-platform` | platform (solo) |
 
 ### `design-ios` -- greenfield design
 
@@ -59,7 +59,7 @@ Use when you have UI and want to know how Apple-native it feels.
 "HIG review of the checkout flow"
 ```
 
-**What happens:** three specialists run in parallel -- `apple-ui-reviewer` (HIG, Liquid Glass, typography, color, SF Symbols, navigation, layout), `animation-haptics-engineer` (spring parameters, motion purpose, haptic placement, Reduce Motion), and `accessibility-engineer` (VoiceOver, Dynamic Type, contrast, touch targets, motor). Findings are deduplicated, severity-ordered, and grouped by screen.
+**What happens:** up to three specialists run in parallel, all of them on a file, directory or project scope and on a diff those it can affect -- `apple-ui-reviewer` (HIG, Liquid Glass, typography, color, SF Symbols, navigation, layout), `animation-haptics-engineer` (spring parameters, motion purpose, haptic placement, Reduce Motion), and `accessibility-engineer` (VoiceOver, Dynamic Type, contrast, touch targets, motor). Findings are deduplicated, severity-ordered, and grouped by screen.
 
 **Scope:** defaults to your uncommitted + staged changes. Pass `staged`, a file, a directory, or `all` to change it.
 
@@ -73,7 +73,7 @@ Use when the app works but does not *feel* right, or scrolls poorly.
 "where should I add haptics?"
 ```
 
-**What happens:** `animation-haptics-engineer` (feel: do animations communicate? are haptics intentional?) and `performance-engineer` (smoothness: 120fps, no hitches, efficient rendering) run in parallel. Conflicts are reconciled toward the smoother choice.
+**What happens:** `animation-haptics-engineer` (feel: do animations communicate? are haptics intentional?) and `performance-engineer` (smoothness: no hitches, efficient rendering) run in parallel, both on a file, directory or project scope and on a diff those it can affect. The performance verdicts SMOOTH and ADEQUATE need a device trace. Where the two specialists conflict, the report names the conflict and a compromise.
 
 **You get:** a haptic coverage map, exact spring parameters, and concrete performance rewrites.
 
@@ -99,7 +99,7 @@ Use when accessibility is the whole ask. Goes deeper than the `review-ios-ui` a1
 "WCAG check before submission"
 ```
 
-**What happens:** the `accessibility-engineer` runs solo with the full accessibility reference set, runs its 5-dimension audit (VoiceOver, Dynamic Type, visual, motor, cognitive & hearing) per screen, maps every finding to a WCAG 2.2 success criterion with the correct level (2.5.8 Minimum AA 24px vs 2.5.5 Enhanced AAA 44px; 44pt stays the Apple HIG rule), and produces the Settings matrix (behavior under each accessibility setting).
+**What happens:** the `accessibility-engineer` runs solo with the full accessibility reference set, runs its 5-dimension audit (VoiceOver, Dynamic Type, visual, motor, cognitive & hearing) per screen, maps every finding to a WCAG 2.2 success criterion with the correct level (2.5.8 Minimum AA 24px vs 2.5.5 Enhanced AAA 44px; 44pt stays the Apple HIG rule). In Runtime mode it adds the Settings matrix (behavior under each accessibility setting), and on a whole-app audit the Accessibility Nutrition Label readiness.
 
 ### `integrate-platform` -- system reach
 
@@ -182,7 +182,7 @@ Run both before shipping: one clears the gate, the other earns the delight.
 | The GoodMem search step is silently skipped | The GoodMem MCP is not configured, or is unreachable, in this session | Expected behavior -- no memory service is required, and the query is optional even when one is. The space IDs live in one place, `references/_scaffolding/dispatch-protocol.md#optional-memory-query`; they are the plugin author's, so substitute your own if you run GoodMem |
 | A finding or design suggests an API that does not compile | Training data is stale for iOS-26-era APIs (Liquid Glass, `.sensoryFeedback`, App Intents) | Check `references/_scaffolding/version-floor-registry.md`'s PHANTOM list, and verify the API shape with Context7 before applying the suggestion |
 | A review dispatches its specialists directly instead of fanning out an evidence sweep first | The scope is narrow enough that a sweep would add a hop and nothing else | Expected -- the fan-out is for wide scopes only (see [How the skills fan out](#how-the-skills-fan-out)); no action needed |
-| `review-ios-ui` only runs 3 specialists, not all 5 | By design -- `review-ios-ui` scopes to visual + motion + accessibility only | Use `craft-ios-ui` for the full 5-specialist sweep that adds performance and platform-integration coverage |
+| `review-ios-ui` runs at most 3 specialists, not all 5 | By design -- it covers visual, motion and accessibility, and on a diff only those the change can affect | Use `craft-ios-ui` for the full 5-specialist sweep that adds performance and platform-integration coverage |
 | A specialist reports `References: unresolved`, or its findings cite nothing | The dispatch prompt carried no `PLUGIN ROOT:` / `REFERENCES:` line and `${CLAUDE_PLUGIN_ROOT}` was not visible to the subagent | Re-dispatch with both lines; the skills resolve them from `${CLAUDE_PLUGIN_ROOT}` at load, and the agents glob the plugin cache as a last resort |
 | Every review reports Source or Screenshots mode even though a simulator is available | XcodeBuildMCP is not configured in the session, or its simulator workflow is disabled | Configure XcodeBuildMCP. Its `simulator` workflow (build, run, `screenshot`, `snapshot_ui`) is on by default; enable `ui-automation` for `tap`, `swipe` and `gesture`, and `simulator-management` for `set_sim_appearance`. The reviewer agents reach Runtime mode on their own with whichever of those exist |
 

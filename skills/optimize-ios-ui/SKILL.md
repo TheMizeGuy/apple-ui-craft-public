@@ -8,25 +8,27 @@ description: |-
 
 ## Dispatch
 
-This skill dispatches 2 specialist agents in parallel. Resolve the plugin root first: `${CLAUDE_PLUGIN_ROOT}` is substituted with this plugin's install root when the skill loads (fallback: the parent of this skill's base directory, two levels up from `skills/optimize-ios-ui/SKILL.md`). Every dispatch carries `PLUGIN ROOT: <root>` and `REFERENCES: <root>/references/` so the specialist can resolve every `references/...` path it is told to read -- without those lines it reviews from memory and says so.
+Up to 2 specialists run in parallel: both on a file, directory or project scope; on a diff, read it first and dispatch each one whose `On a diff` line fits, or may fit. The report names any left out as unaffected, with the reason, and gives its dimensions no verdict. The plugin root is `${CLAUDE_PLUGIN_ROOT}`, substituted when the skill loads (fallback: two levels up from this skill's base directory). Every dispatch carries `PLUGIN ROOT: <root>` and `REFERENCES: <root>/references/`; without those lines the specialist reviews from memory.
 
 ```
 1. apple-ui-craft:animation-haptics-engineer
    - Scope: all files in the optimization scope
    - Reviews: spring parameters, animation timing, haptic coverage, Reduce Motion
    - Focus: FEEL -- do animations communicate? Are haptics intentional?
+   - On a diff: when an animation, transition, gesture or haptic can change, or a committed action is new
 
 2. apple-ui-craft:performance-engineer
    - Scope: same files
    - Reviews: body evaluation, lazy loading, image handling, rendering, scroll, animation frame rate
-   - Focus: SMOOTHNESS -- 60fps sustained, no hitches, efficient rendering
+   - Focus: SMOOTHNESS -- no hitches, efficient rendering
+   - On a diff: when a body, state ownership, a list, an image, an animated property or the launch path can change
 ```
 
-After both complete, merge findings:
-- Cross-reference: if animation-haptics-engineer suggests a heavier spring that performance-engineer flags as causing hitches, note the conflict and suggest a compromise
+Then merge the findings:
+- When the two conflict (a heavier spring against a hitch it causes), name the conflict and suggest a compromise
+- On a diff, keep pre-existing defects out of the counts and verdicts (`references/review/01-finding-format.md#origin-on-a-diff`)
 - Downgrade any confidence class above what its evidence supports (`references/review/02-evidence-pipeline.md#confidence-calibration`)
-- Order by impact (most noticeable improvement first)
-- Group by screen/flow
+- Order by impact, grouped by screen/flow
 
 ## Scope determination
 
@@ -50,33 +52,29 @@ After both complete, merge findings:
 Unified report with:
 - Animation verdict (FLUID / ADEQUATE / STIFF / BROKEN / NOT ASSESSED)
 - Haptic verdict (INTENTIONAL / SPARSE / ABSENT / NOISY / NOT ASSESSED)
-- Performance verdict (SMOOTH / ADEQUATE / JANKY / BROKEN / NOT ASSESSED)
-- The evidence mode with its runtime target, whether Instruments actually ran and on which target, and the union of both specialists' `Untested:` lines (`references/review/02-evidence-pipeline.md#simulator-and-device`). Every performance finding carries an `Impact:` line with a metric and a delta, labelled measured or estimated -- an unmeasured performance claim sends someone optimising the wrong thing (`references/review/02-evidence-pipeline.md`)
-- Findings in the canonical format (`references/review/01-finding-format.md`); feel cannot be judged from a screenshot, so in Screenshots mode the animation and haptic verdicts are NOT ASSESSED
-- Haptic coverage map (every interaction surface mapped to recommended haptic)
+- Performance verdict (SMOOTH / ADEQUATE / JANKY / BROKEN / NOT ASSESSED); SMOOTH and ADEQUATE need a device trace of the path under review, so a source-only pass that proves no lag is NOT ASSESSED with its finding counts beside it
+- The evidence mode with its runtime target, whether Instruments actually ran and on which target, and the union of the `Untested:` lines (`references/review/02-evidence-pipeline.md#simulator-and-device`). Every performance finding carries an `Impact:` line with a metric and a delta, labelled measured or estimated
+- Findings in the canonical format (`references/review/01-finding-format.md`); in Screenshots mode the animation and haptic verdicts are NOT ASSESSED
+- Haptic coverage map (the interaction surfaces in scope, each with its recommended haptic)
 - Spring parameter recommendations (exact values)
-- Performance fixes (concrete rewrites)
+- Performance fixes (rewrites)
 - Top 3 priority actions
 
 ## Execution mode
 
-The session picks the model for each dispatch; the plugin sets no model or effort level. When the optimization scope is small, run a specialist's review inline in the main context instead of dispatching a separate agent -- without weakening the read-only guarantee the reviewer agents carry. Shared mechanics: `references/_scaffolding/dispatch-protocol.md`.
-
+The session picks the model for each dispatch. When the scope is small and you did not write the change, you may run a specialist's review inline, still read-only. Shared mechanics, and what an author who cannot dispatch reports: `references/_scaffolding/dispatch-protocol.md#dispatch-mechanics`.
 
 ## Review ledger (write it, without asking)
 
-At the end of every run, write `.claude/apple-ui-craft/last-review.json` in the
-REVIEWED repo, and read any existing one first to produce a delta report (NEW /
-RESOLVED / STILL OPEN / REGRESSED / IMPROVED). Schema, matching rules, and the
-two fields that stop a narrow run from erasing a wide one (`dimensions` and
-`notAssessed`): `references/review/04-run-artifacts.md#review-ledger-schema-v1`.
-
-A missing or unreadable ledger is an empty prior run, never an error. A ledger
-from a different scope is not a prior run for this scope.
+At the end of every run but a self-check, read any existing
+`.claude/apple-ui-craft/last-review.json` in the REVIEWED repo, report the delta against it
+(NEW / RESOLVED / STILL OPEN / REGRESSED / IMPROVED), and write the new one. Schema, matching
+rules, and what counts as a prior run:
+`references/review/04-run-artifacts.md#review-ledger-schema-v1`.
 
 ## Fanning out on a wide scope
 
-A codebase-wide motion and performance sweep splits into inventory and judgment. Dispatch mechanics: `references/_scaffolding/dispatch-protocol.md`. On an ordinary scope, run the standard 2-specialist dispatch above unchanged.
+A codebase-wide motion and performance sweep splits into inventory and judgment. Dispatch mechanics: `references/_scaffolding/dispatch-protocol.md`. On an ordinary scope, use the dispatch above.
 
 **Split of labor**
 

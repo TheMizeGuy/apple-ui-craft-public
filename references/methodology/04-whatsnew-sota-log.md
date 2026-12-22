@@ -70,7 +70,7 @@ These change behavior on rebuild, at any deployment target (full table: `version
 
 ### Liquid Glass, second iteration
 
-No `Glass` symbol changed. The iteration is a Clear-to-Tinted **slider** replacing 26.1's toggle (still no API; unavailable while Reduce Transparency or Increase Contrast is on) and HIG guidance: clear glass only over rich media with a dimming layer when the content is bright, scroll edge effects only behind floating UI, brand color mostly in the content layer. Owner: `references/design/02-liquid-glass.md`. New layout helpers: `GeometryProxy.concentricCornerRadii`, `ignoresSafeArea(_:edges:alignment:)`. Text input: `TextInputBorderShape` and `.textFieldStyle(.bordered)` supersede `.roundedBorder`; selectable `Text` gets the system selection UI. SF Symbols adds symbols only -- no new effects.
+No `Glass` symbol changed. What did: a Clear-to-Tinted **slider** replaces 26.1's toggle (no API; unavailable under Reduce Transparency or Increase Contrast), `.automatic` scroll edges reportedly draw the hard style, and the HIG wants clear glass only over rich media, dimmed if bright, scroll edge effects only behind floating UI, brand color mostly in content. Owner: `references/design/02-liquid-glass.md`. New layout helpers: `GeometryProxy.concentricCornerRadii`, `ignoresSafeArea(_:edges:alignment:)`. Text input: `TextInputBorderShape` and `.textFieldStyle(.bordered)` supersede `.roundedBorder`; selectable `Text` gets the system selection UI. SF Symbols adds symbols only -- no new effects.
 
 ### Performance and data
 

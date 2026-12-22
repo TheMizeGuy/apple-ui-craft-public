@@ -1,53 +1,49 @@
 ---
 name: review-ios-ui
 description: |-
-  Review existing iOS UI code for Apple-native quality (HIG, Liquid Glass, task flow, adaptive layout, app icons) when requested. Dispatches apple-ui-reviewer, animation-haptics-engineer, and accessibility-engineer in parallel; use audit-accessibility instead when accessibility is the whole ask.
+  Review existing iOS UI code for Apple-native quality (HIG, Liquid Glass, task flow, adaptive layout, app icons) when requested. Dispatches apple-ui-reviewer, animation-haptics-engineer, and accessibility-engineer in parallel, on a diff those it can affect; use audit-accessibility instead when accessibility is the whole ask.
 ---
 
 # Review iOS UI
 
 ## Dispatch
 
-This skill dispatches 3 specialist agents in parallel. Resolve the plugin root first: `${CLAUDE_PLUGIN_ROOT}` is substituted with this plugin's install root when the skill loads (fallback: the parent of this skill's base directory, two levels up from `skills/review-ios-ui/SKILL.md`). Every dispatch carries `PLUGIN ROOT: <root>` and `REFERENCES: <root>/references/` so the specialist can resolve every `references/...` path it is told to read -- without those lines it reviews from memory and says so.
+Up to 3 specialists run in parallel: all 3 on a file, directory or project scope; on a diff, read it first and dispatch each one whose `On a diff` line fits, or may fit. The report names any left out as unaffected, with the reason, and gives its dimensions no verdict. The plugin root is `${CLAUDE_PLUGIN_ROOT}`, substituted when the skill loads (fallback: two levels up from this skill's base directory). Every dispatch carries `PLUGIN ROOT: <root>` and `REFERENCES: <root>/references/`; without those lines the specialist reviews from memory.
 
 ```
 1. apple-ui-craft:apple-ui-reviewer
    - Scope: all files in the review scope
-   - Reviews: HIG, Liquid Glass, typography, color, SF Symbols, navigation, layout, micro-interactions, and the app icon when icon artwork is in scope
+   - Reviews: HIG, Liquid Glass, typography, color, SF Symbols, navigation, layout, micro-interactions, density and copy, flow, states, adaptive layout, and the app icon when icon artwork is in scope
+   - On a diff: when anything the user sees, reads or steps through can change
 
 2. apple-ui-craft:animation-haptics-engineer
    - Scope: same files
    - Reviews: spring parameters, animation purpose, haptic placement, Reduce Motion
+   - On a diff: when an animation, transition, gesture or haptic can change, or a committed action is new
 
 3. apple-ui-craft:accessibility-engineer
    - Scope: same files
    - Reviews: VoiceOver, Dynamic Type, contrast, touch targets, motor accessibility
+   - On a diff: when a control, label, reading order, text size, color, target, motion or announcement can change
 ```
 
-**Design record (optional).** Look for `DESIGN.md` (or `Design.md`, `design.md`) at the project root, then in `.agents/context/`, then in `docs/`; the first found wins. When one exists, pass its frontmatter `colors` and `typography` tokens and its Do's and Don'ts section on a `DESIGN RECORD:` line in the `apple-ui-reviewer` dispatch, as the project's declared design system, so a choice the project documented is judged as respected coherence rather than an unexamined default. It never exempts an accessibility or correctness finding. The file is read-only and optional: this skill never writes or creates it, and a missing file is a no-op the report does not mention.
+**Design record (optional).** Look for `DESIGN.md` (or `Design.md`, `design.md`) at the project root, then in `.agents/context/`, then in `docs/`; the first found wins. When one exists, pass its frontmatter `colors` and `typography` tokens and its Do's and Don'ts section on a `DESIGN RECORD:` line in the `apple-ui-reviewer` dispatch, as the project's declared design system, so a choice the project documented is judged as respected coherence rather than an unexamined default. It never exempts an accessibility or correctness finding. The file is optional and read-only here, and the report does not mention a missing one.
 
-After all 3 complete, merge findings:
-- Validate the format first: every finding uses the field names and dimension
-  strings in `references/review/01-finding-format.md`. Dedup and the verdict
-  table both key on `<Dimension>`, so a paraphrased dimension becomes an orphan
-  with no verdict row. Re-dispatch a non-conforming specialist rather than
-  repairing its output by hand
+Then merge the findings:
+- Every finding uses the field names and dimension strings in
+  `references/review/01-finding-format.md`, because dedup and the verdict table key on them.
+  Re-dispatch a non-conforming specialist rather than repairing its output by hand
+- On a diff, keep pre-existing defects out of the counts and verdicts
+  (`references/review/01-finding-format.md#origin-on-a-diff`)
 - Deduplicate (e.g., touch targets flagged by both accessibility and UI reviewer)
 - Downgrade any confidence class above what its evidence supports (`references/review/02-evidence-pipeline.md#confidence-calibration`)
 - Union the specialists' `Untested:` lines; a claim one specialist covered on a device leaves the union
-- Order by severity (CRITICAL -> HIGH -> MEDIUM -> LOW -> NIT)
-- Group by screen/file
+- Order by severity, grouped by screen/file
 - If two specialists' recommendations conflict, present both with the trade-off named -- never silently pick one
-- Present unified report with per-dimension verdicts
 - If the scope touches the `@main` App, a wrapper or modifier at or above the scene root, or the first screen, add one line to the report, because none of these three specialists checks it: "Launch path changed: run optimize-ios-ui (performance-engineer, launch-time impact) and launch a Release build on a physical device before upload (`references/performance/03-launch-memory-instruments.md#launch-crash-stack-exhaustion-at-first-render`)."
 
-**Carry NOT ASSESSED through unchanged.** `apple-ui-reviewer` covers four
-dimensions that need a sequence, a configuration change, or a measurement (task
-flow, information architecture, error recovery, adaptive layout). When the
-evidence mode could not show them it returns NOT ASSESSED, and that value belongs
-in the report verbatim. Promoting it to a clean verdict during the merge turns an
-honest gap into a false assurance on exactly the class the evidence could not
-cover.
+**Carry NOT ASSESSED through unchanged.** Promoting it to a clean verdict during the merge turns
+an honest gap into a false assurance on exactly the class the evidence could not cover.
 
 ## Scope determination
 
@@ -62,7 +58,7 @@ cover.
 
 Unified report with:
 - The evidence mode and the coverage it produced (screens reached, states forced, configurations exercised) as the first line, naming the runtime target and closing with `Untested:` (`references/review/02-evidence-pipeline.md#simulator-and-device`) -- it bounds every verdict below it
-- Per-dimension verdicts: HIG (APPLE-NATIVE/CLOSE/NEEDS WORK/GENERIC), Density and economy (EARNED/ACCEPTABLE/WASTEFUL/STRETCHED-PHONE), Usability and flow (COMPLETABLE/WORKABLE/OBSTRUCTED/BROKEN/NOT ASSESSED), Adaptive layout (ROBUST/ADEQUATE/FRAGILE/BROKEN/NOT ASSESSED), Animation (FLUID/ADEQUATE/STIFF/BROKEN/NOT ASSESSED), Haptics (INTENTIONAL/SPARSE/ABSENT/NOISY/NOT ASSESSED), Accessibility (INCLUSIVE/ADEQUATE/GAPS/EXCLUDING/NOT ASSESSED) -- animation and haptics are two independent verdicts; report both, never collapse them into one label; NOT ASSESSED on any of the three when the evidence mode could not reach it
+- Per-dimension verdicts: HIG (APPLE-NATIVE/CLOSE/NEEDS WORK/GENERIC), Density and economy (EARNED/ACCEPTABLE/WASTEFUL/STRETCHED-PHONE), Usability and flow (COMPLETABLE/WORKABLE/OBSTRUCTED/BROKEN/NOT ASSESSED), Adaptive layout (ROBUST/ADEQUATE/FRAGILE/BROKEN/NOT ASSESSED), Animation (FLUID/ADEQUATE/STIFF/BROKEN/NOT ASSESSED), Haptics (INTENTIONAL/SPARSE/ABSENT/NOISY/NOT ASSESSED), Accessibility (INCLUSIVE/ADEQUATE/GAPS/EXCLUDING/NOT ASSESSED) -- animation and haptics are two independent verdicts; report both, never collapse them into one label
 - Systemic patterns, when one defect recurs across files (`references/review/01-finding-format.md#systemic-patterns`), above the findings by file
 - Findings organized by file/screen
 - Concrete SwiftUI rewrites for every finding
@@ -72,23 +68,19 @@ All findings are advisory. The user chooses what to apply.
 
 ## Execution mode
 
-The session picks the model for each dispatch; the plugin sets no model or effort level. When the review scope is small, run a specialist's review inline in the main context instead of dispatching a separate agent -- without weakening the read-only guarantee the reviewer agents carry. Shared mechanics: `references/_scaffolding/dispatch-protocol.md`.
-
+The session picks the model for each dispatch. When the scope is small and you did not write the change, you may run a specialist's review inline, still read-only. Shared mechanics, and what an author who cannot dispatch reports: `references/_scaffolding/dispatch-protocol.md#dispatch-mechanics`.
 
 ## Review ledger (write it, without asking)
 
-At the end of every run, write `.claude/apple-ui-craft/last-review.json` in the
-REVIEWED repo, and read any existing one first to produce a delta report (NEW /
-RESOLVED / STILL OPEN / REGRESSED / IMPROVED). Schema, matching rules, and the
-two fields that stop a narrow run from erasing a wide one (`dimensions` and
-`notAssessed`): `references/review/04-run-artifacts.md#review-ledger-schema-v1`.
-
-A missing or unreadable ledger is an empty prior run, never an error. A ledger
-from a different scope is not a prior run for this scope.
+At the end of every run but a self-check, read any existing
+`.claude/apple-ui-craft/last-review.json` in the REVIEWED repo, report the delta against it
+(NEW / RESOLVED / STILL OPEN / REGRESSED / IMPROVED), and write the new one. Schema, matching
+rules, and what counts as a prior run:
+`references/review/04-run-artifacts.md#review-ledger-schema-v1`.
 
 ## Fanning out on a wide scope
 
-A scope too wide for one pass per dimension splits into an evidence sweep and a grading pass. Dispatch mechanics: `references/_scaffolding/dispatch-protocol.md`. On an ordinary scope, run the standard 3-specialist dispatch above unchanged.
+A scope too wide for one pass per dimension splits into an evidence sweep and a grading pass. Dispatch mechanics: `references/_scaffolding/dispatch-protocol.md`. On an ordinary scope, use the dispatch above.
 
 **Split of labor**
 

@@ -86,7 +86,7 @@ GlassEffectContainer(spacing: 20) {
 }
 ```
 
--- distinct from `glassEffectID(_:in:)` (owned by `design/02`), which is morph IDENTITY across insert/remove, not a static merge of concurrently-visible views. And where scrolling content passes under a pinned glass bar, choose the boundary style explicitly: `.scrollEdgeEffectStyle(.soft, for: .top)` for photo-heavy screens that should feel continuous with the bar, `.scrollEdgeEffectStyle(.hard, for: .bottom)` where pinned controls must stay legible over a dense list (`for:` takes an `Edge.Set` -- top and bottom style independently).
+-- distinct from `glassEffectID(_:in:)` (owned by `design/02`), which is morph IDENTITY across insert/remove, not a static merge of concurrently-visible views. And where scrolling content passes under a pinned glass bar, leave the scroll edge effect on `.automatic` unless a capture shows it fails; what `.soft` and `.hard` draw, and how iOS 27 differs, is in `references/design/02-liquid-glass.md#scroll-edge-effects` (`for:` takes an `Edge.Set` -- top and bottom style independently).
 
 ### The scroll-driven hero collapse
 

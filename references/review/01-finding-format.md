@@ -1,9 +1,6 @@
 # Finding Format, Severity, and Confidence
 
-> Owner: `references/review/01-finding-format.md` is the SINGLE SOURCE OF TRUTH for the finding template, the severity scale, the confidence enum, the dimension registry, and the systemic-pattern entry, across every agent, skill, and consumer in this plugin. An agent body that defines its own field names is a bug in that file, not a local convention: `craft-team-lead` merges and deduplicates on these names, so a specialist emitting a variant has its real findings dropped as non-conforming output. Point at this file; do not restate it.
-
-Five agents write findings and one merges them. That only works if all six agree
-on the field names. This file is the agreement.
+> Owner: `references/review/01-finding-format.md` is the SINGLE SOURCE OF TRUTH for the finding template, the severity scale, the confidence enum, the dimension registry, and the systemic-pattern entry, across every agent, skill, and consumer in this plugin. Merge and dedup key on these names, so a specialist that emits a variant loses its findings. Point at this file; do not restate it.
 
 ## The template
 
@@ -58,6 +55,16 @@ Additive; they never replace a required field.
 | `Flow step:` | Task flow | Which step of which flow: `Invite teammates, step 2 of 3` |
 | `State:` | States and recovery | Which state: `zero results`, `offline`, `partial failure` |
 | `Platform:` | Cross-platform, platform integration | `iPadOS`, `watchOS`, `visionOS`, `Catalyst` |
+| `Origin:` | Every finding on a diff | `introduced`, `worsened`, or `pre-existing`, with the changed line or what the base revision shows |
+
+### Origin on a diff
+
+When the scope is a diff, staged files, a branch or a PR, check each defect against
+the base revision (`git show <base>:<path>`). Only introduced and worsened findings
+count toward a verdict, the finding totals, or a gate; without a base to read, treat
+the finding as introduced. A pre-existing one keeps its severity and goes under
+`Already there`, after the findings and in the ledger, and one at CRITICAL or HIGH is
+also named to the user.
 
 ## Severity scale
 
@@ -68,16 +75,14 @@ together.
 |---|---|---|
 | CRITICAL | Breaks the experience, excludes a user, or destroys work | Crash; accessibility blocker; content unreachable in a supported configuration; irreversible destruction with neither confirmation nor undo; motion that can trigger nausea with no Reduce Motion gate; Liquid Glass obscuring content that must be legible; a deep link that crashes |
 | HIGH | Degrades the experience noticeably, or blocks a task | Wrong navigation pattern; typed input lost on back, dismiss, or termination; interactive pop gesture broken; missing empty or error state; no Reduce Motion support; clipping at AX5 on the narrowest supported width; a cold permission prompt; missing haptics on a committed mutation; **and waste at the same scale**: an iPad running a stretched phone layout, a screen more than twice as long as its content needs |
-| MEDIUM | Quality gap | Suboptimal spring parameters; generic spacing instead of Apple metrics; a missing SF Symbol where one exists; a haptic on the wrong trigger; label drift between tab, title, and heading; a section that should be collapsed and is not |
+| MEDIUM | Quality gap | Suboptimal spring parameters; generic spacing instead of Apple metrics; a missing SF Symbol where one exists; a haptic on the wrong trigger; label drift between tab, title, and heading; copy that repeats what stands beside it |
 | LOW | Polish | Slightly better timing; an additional haptic surface; minor spacing refinement; a newer API that would read better |
 | NIT | Taste preference. Use sparingly | Alternate symbol choice; step ordering with no measured cost |
 
-**Waste is not automatically NIT.** Every example above this line except the
-noted additions describes something broken, and a reviewer calibrating honestly
-against them will rank a perfectly-rendered, badly-proportioned iPad screen as a
-stylistic preference. Rank waste by the screen space and time it costs and carry
-a measurement, so it survives triage. Anything without a measurement genuinely is
-NIT. See `references/review/03-density-and-economy.md`.
+**Waste is a defect, not a preference.** Rank surplus width, scroll or words by the
+space and time they cost, as you rank what is missing, and carry a measurement (a
+ratio, a length, a count). Without one it is a NIT. See
+`references/review/03-density-and-economy.md`.
 
 ## Confidence classes
 
@@ -132,12 +137,10 @@ Ten of the twenty-five are decidable only from a SEQUENCE, a CONFIGURATION
 CHANGE, or a MEASUREMENT: two consecutive screens, a back gesture, a relaunch, a
 type-size change, a window resize, an Instruments trace.
 
-That asymmetry is why flow and adaptation defects survive screen-by-screen
-review. A checkout whose every screen is pixel-correct and whose step 2 discards
-step 1's input scores clean on every visual dimension, because the defect is not
-in any frame.
+A checkout whose every screen is pixel-correct and whose step 2 discards step 1's
+input scores clean on every visual dimension, because the defect is not in any frame.
 
-The consequence for every reviewer in this plugin:
+So:
 
 - **Driven review** (simulator or device available): exercise the sequence and
   the configurations. Findings on these rows are direct observations.
@@ -260,12 +263,8 @@ Reference: references/usability/05-adaptive-review-method.md#4-dynamic-type-is-t
 |---|---|
 | Inventing a dimension name | Dedup misses it; it gets no verdict row |
 | Omitting `Evidence:` on a review finding | The merge cannot distinguish it from a guess |
-| `Why it matters:` restating `Issue:` | The field exists to name the user consequence |
 | A fifth confidence class | The merge gate rejects it |
-| A geometry claim with no measurement | See `references/review/02-evidence-pipeline.md` |
 | An invented line number | Destroys trust in every other citation in the report |
-| A clean verdict on a sequence dimension from one screenshot | A false negative on the class screenshots cannot contain |
-| Restating this template in an agent body | Two copies drift; the merge gate follows only one |
 
 ## See also
 

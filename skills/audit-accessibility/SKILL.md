@@ -8,7 +8,7 @@ description: |-
 
 ## Dispatch
 
-This skill dispatches one specialist, solo, with the full accessibility reference set. Resolve the plugin root first: `${CLAUDE_PLUGIN_ROOT}` is substituted with this plugin's install root when the skill loads (fallback: the parent of this skill's base directory, two levels up from `skills/audit-accessibility/SKILL.md`). Every dispatch carries `PLUGIN ROOT: <root>` and `REFERENCES: <root>/references/` so the specialist can resolve every `references/...` path it is told to read -- without those lines it reviews from memory and says so.
+This skill dispatches one specialist, solo, with the full accessibility reference set. The plugin root is `${CLAUDE_PLUGIN_ROOT}`, substituted when the skill loads (fallback: two levels up from this skill's base directory). Every dispatch carries `PLUGIN ROOT: <root>` and `REFERENCES: <root>/references/`; without those lines the specialist reviews from memory.
 
 ```
 apple-ui-craft:accessibility-engineer
@@ -22,12 +22,9 @@ apple-ui-craft:accessibility-engineer
      Captions, Sound Recognition), cognitive (AssistiveAccess, plain language)
 ```
 
-Solo dispatch goes deeper than the review-ios-ui a11y lane: the engineer runs its full
-5-dimension audit (VoiceOver, Dynamic Type, visual, motor, cognitive & hearing -- every
-check table in `agents/accessibility-engineer.md`) per screen, maps every finding to a
-WCAG 2.2 success criterion with the correct level (2.5.8 Minimum AA 24px vs 2.5.5
-Enhanced AAA 44px -- 44pt stays the Apple HIG hard rule), and produces the Settings
-matrix (what changes under each accessibility setting).
+Solo dispatch goes deeper than the review-ios-ui a11y lane: the engineer runs every check table
+in `agents/accessibility-engineer.md` per screen and maps each finding to a WCAG 2.2 success
+criterion with the correct level.
 
 ## Scope determination
 
@@ -41,37 +38,32 @@ matrix (what changes under each accessibility setting).
 ## Output
 
 - Accessibility verdict: INCLUSIVE / ADEQUATE / GAPS / EXCLUDING / NOT ASSESSED (no setting exercised and no assistive technology reached)
-- The evidence mode with its runtime target, which accessibility settings were actually exercised, and an `Untested:` line. A setting that was not turned on is reported `not exercised`, never OK -- a clean cell filled from a default-configuration screenshot is a false negative on the users this audit exists for (`references/review/02-evidence-pipeline.md#configuration-coverage`). VoiceOver, Switch Control and Assistive Access read `not exercised (structure checked)` unless a device ran them (`references/review/02-evidence-pipeline.md#simulator-and-device`)
+- The evidence mode with its runtime target, which accessibility settings were actually exercised, and an `Untested:` line. A setting that was not turned on is never OK: it is `not exercised` in the matrix, or named on the `Untested:` line when there is no matrix (`references/review/02-evidence-pipeline.md#configuration-coverage`). VoiceOver, Switch Control and Assistive Access read `not exercised (structure checked)` unless a device ran them (`references/review/02-evidence-pipeline.md#simulator-and-device`)
 - Findings in the canonical format (`references/review/01-finding-format.md`), each carrying its `WCAG:` and `Who is affected:` lines
 - Systemic patterns (`references/review/01-finding-format.md#systemic-patterns`), e.g. touch targets under 44pt across the tab bar and every list row
-- Findings by screen, severity-tagged (CRITICAL = exclusion or WCAG A/AA violation)
-- Per-finding: WCAG criterion + level, affected assistive technology, concrete SwiftUI rewrite
-- Settings matrix: behavior under Reduce Motion, Reduce Transparency, Increase Contrast,
-  Bold Text, AX text sizes, VoiceOver, Switch Control
-- Accessibility Nutrition Label readiness: which App Store accessibility claims the audited scope could honestly make, and the finding blocking each one it cannot
+- Findings by screen, severity-tagged
+- Runtime mode only: the Settings matrix, behavior under Reduce Motion, Reduce Transparency,
+  Increase Contrast, Bold Text, AX text sizes, VoiceOver, Switch Control
+- Whole-app audits only: Accessibility Nutrition Label readiness, which App Store accessibility claims the app could honestly make, and the finding blocking each one it cannot
 - Top 3 priority actions
 
 All findings are advisory. The user chooses what to apply.
 
 ## Execution mode
 
-The session picks the model for each dispatch; the plugin sets no model or effort level. When the audit scope is small, run it inline in the main context instead of dispatching a separate agent -- without weakening the accessibility-engineer's read-only guarantee. Shared mechanics: `references/_scaffolding/dispatch-protocol.md`.
-
+The session picks the model for each dispatch. When the scope is small and you did not write the change, you may run the audit inline, still read-only. Shared mechanics, and what an author who cannot dispatch reports: `references/_scaffolding/dispatch-protocol.md#dispatch-mechanics`.
 
 ## Review ledger (write it, without asking)
 
-At the end of every run, write `.claude/apple-ui-craft/last-review.json` in the
-REVIEWED repo, and read any existing one first to produce a delta report (NEW /
-RESOLVED / STILL OPEN / REGRESSED / IMPROVED). Schema, matching rules, and the
-two fields that stop a narrow run from erasing a wide one (`dimensions` and
-`notAssessed`): `references/review/04-run-artifacts.md#review-ledger-schema-v1`.
-
-A missing or unreadable ledger is an empty prior run, never an error. A ledger
-from a different scope is not a prior run for this scope.
+At the end of every run but a self-check, read any existing
+`.claude/apple-ui-craft/last-review.json` in the REVIEWED repo, report the delta against it
+(NEW / RESOLVED / STILL OPEN / REGRESSED / IMPROVED), and write the new one. Schema, matching
+rules, and what counts as a prior run:
+`references/review/04-run-artifacts.md#review-ledger-schema-v1`.
 
 ## Fanning out on a wide scope
 
-An audit spanning many screens splits into an evidence sweep and a grading pass. Dispatch mechanics: `references/_scaffolding/dispatch-protocol.md`. On an ordinary scope, run the standard solo dispatch above unchanged.
+An audit spanning many screens splits into an evidence sweep and a grading pass. Dispatch mechanics: `references/_scaffolding/dispatch-protocol.md`. On an ordinary scope, use the dispatch above.
 
 **Split of labor**
 

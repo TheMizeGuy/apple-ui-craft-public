@@ -134,9 +134,9 @@ apple-ui-craft/
     │   ├── 04-states-feedback-and-affordances.md  OWNER: the 10-state set, latency budgets, silent success, affordances, disabled anti-patterns
     │   └── 05-adaptive-review-method.md     OWNER: sizing-strategy classification, the five axes, size matrix, ROBUST/ADEQUATE/FRAGILE/BROKEN rubric
     └── review/                              (0.3.0 -- HOW to review, shared by every agent)
-        ├── 01-finding-format.md             OWNER: finding template, severity scale, confidence enum, dimension registry, systemic patterns
+        ├── 01-finding-format.md             OWNER: finding template, severity scale, confidence enum, dimension registry, origin on a diff, systemic patterns
         ├── 02-evidence-pipeline.md          OWNER: review modes, Simulator and device, geometry evidence rule, configuration + state coverage, capture validity
-        ├── 03-density-and-economy.md        OWNER: window utilisation, leftover sizing, length, distance -- the WASTE dimension
+        ├── 03-density-and-economy.md        OWNER: window utilisation, leftover sizing, length, words, distance -- the WASTE dimension
         └── 04-run-artifacts.md              OWNER: review ledger schema v1, CI verdict artifact schema v1, which skill writes what
 ```
 
@@ -170,8 +170,8 @@ Tiering: Stage A (existing corrected + recreates) and the P0/P1 expansion ship t
 | Skill | Agents dispatched | Mode |
 |---|---|---|
 | `design-ios` | `apple-ui-architect` (then `accessibility-engineer` for an a11y pass) | Sequential |
-| `review-ios-ui` | `apple-ui-reviewer` + `animation-haptics-engineer` + `accessibility-engineer` | Parallel, then merge |
-| `optimize-ios-ui` | `animation-haptics-engineer` + `performance-engineer` | Parallel, then merge |
+| `review-ios-ui` | `apple-ui-reviewer` + `animation-haptics-engineer` + `accessibility-engineer`; on a diff, those it can affect | Parallel, then merge |
+| `optimize-ios-ui` | `animation-haptics-engineer` + `performance-engineer`; on a diff, those it can affect | Parallel, then merge |
 | `craft-ios-ui` | `craft-team-lead` orchestrates all 5 review specialists in phases (audit -> plan -> apply per user approval) | Multi-pass; team lead owns dispatch, subject to runtime grants and nesting depth; when the lead cannot dispatch, the session dispatches the 5 specialists itself and applies approved findings |
 | `audit-accessibility` | `accessibility-engineer` (solo, deep) | Single |
 | `integrate-platform` | `platform-engineer` (solo) | Single |
@@ -222,7 +222,7 @@ and dedup key on.
 |---|---|
 | CRITICAL | Breaks user experience: crash, accessibility blocker, 44pt touch target violation, animation causing nausea, Liquid Glass misuse that obscures content, content unreachable in a supported configuration, irreversible destruction with neither confirmation nor undo |
 | HIGH | Degrades experience noticeably: wrong navigation pattern, missing haptics on committed mutations, animation timing that fights the user, no Reduce Motion support, typed input lost on back or termination, a missing empty or error state, clipping at AX5, a stretched-phone iPad layout |
-| MEDIUM | Quality gap: suboptimal spring parameters, generic spacing instead of Apple metrics, missing SF Symbol where appropriate, haptic on wrong trigger, label drift between tab/title/heading |
+| MEDIUM | Quality gap: suboptimal spring parameters, generic spacing instead of Apple metrics, missing SF Symbol where appropriate, haptic on wrong trigger, label drift between tab/title/heading, copy that repeats what stands beside it |
 | LOW | Polish: slightly better timing, additional haptic surface, minor spacing refinement, could use newer API |
 | NIT | Taste preference -- include sparingly. **Waste with no measurement attached belongs here**; with a measurement it is MEDIUM or HIGH |
 
@@ -230,7 +230,7 @@ and dedup key on.
 
 | Contract | Owner | Notes |
 |---|---|---|
-| Finding format, severity, confidence, dimension registry, systemic patterns | `references/review/01-finding-format.md` | Every agent, skill, and the team-lead merge key on these exact strings; a systemic entry summarises and never replaces its instances |
+| Finding format, severity, confidence, dimension registry, origin on a diff, systemic patterns | `references/review/01-finding-format.md` | Every agent, skill, and the team-lead merge key on these exact strings; a systemic entry summarises and never replaces its instances |
 | Evidence modes and the geometry evidence rule | `references/review/02-evidence-pipeline.md` | Bounds what each mode may claim, including what a Simulator run cannot show; captures are checked before grading; `NOT ASSESSED` is a legal verdict and is carried through unchanged |
 | Corpus ground truth | `tests/corpus/labels.json` | Each label's `ruleRef` must be defined in the reference named in its `owner` field; `tests/check-references.mjs` fails on an owner anchor that does not resolve, an undeclared ruleRef area, or a fixture with no labels entry |
 | Review ledger (schema v1) | `references/review/04-run-artifacts.md` | `.claude/apple-ui-craft/last-review.json` in the REVIEWED repo; informational version, powers the delta report |

@@ -2,10 +2,9 @@
 
 > Owner: `references/review/02-evidence-pipeline.md` is the SINGLE SOURCE OF TRUTH for review modes, what a Simulator run can and cannot show, the geometry evidence rule, state and configuration coverage, capture validity, and what each mode is permitted to claim. Every agent and the team lead cite this file; do not restate the rule elsewhere.
 
-A finding is a claim about an app. This file decides which claims the evidence in
-hand can actually support. Its purpose is to stop the two failures that destroy a
-review's credibility: asserting a measurement nobody measured, and returning a
-clean verdict on a dimension the evidence could not see.
+This file decides which claims the evidence in hand can support. It exists to stop the two
+failures that destroy a review's credibility: asserting a measurement nobody measured, and
+returning a clean verdict on a dimension the evidence could not see.
 
 ## Review modes
 
@@ -17,8 +16,7 @@ clean verdict on a dimension the evidence could not see.
 | **D. Design file** | Mockups, no code | Exported frames or specs | Visual and structural critique. Every runtime, accessibility, and performance claim stays soft |
 
 **State the mode at the top of every review, and state the coverage:** which
-screens, which states, which configurations. A review that does not say what it
-looked at cannot be trusted about what it did not find.
+screens, which states, which configurations.
 
 In Runtime mode, name the target:
 `Runtime (Simulator: <device>, iOS <x>, UDID <udid>)` or
@@ -79,11 +77,11 @@ ratios, frame timings -- requires geometry evidence.
 | Runtime | Element frames from the accessibility hierarchy (`snapshot_ui`, `XCUIElement.frame`), which carry real coordinates |
 | Source | Arithmetic from values present in the source, with the arithmetic shown |
 | Instruments | Trace measurements for timing, hitches, and allocation claims |
-| Screenshot | None. A screenshot is never geometry evidence |
+| Screenshot | Only a pixel read-back from a native-resolution capture, for an edge the hierarchy does not carry (a hairline, a band, the gap between two drawn shapes), naming the file, the scale and the two coordinates so anyone can repeat it |
 
-**A screenshot alone is never geometry evidence.** Estimating point distances
-from pixels is unreliable, and a confident wrong number in a report poisons every
-correct one beside it.
+**A distance judged by eye from a screenshot is never geometry evidence**, and a
+control's target size comes from its element frame even when the pixels are exact,
+because the hit area is not the drawn shape.
 
 **Contrast follows the same rule.** Sampling colours from a screenshot measures
 the compressed image, not the app. A contrast claim needs the resolved colour
@@ -171,16 +169,20 @@ as fine.
 | Network conditions | Network Link Conditioner |
 | Every state, cheaply | Xcode Previews, one per state; see the preview harness in `references/usability/04-states-feedback-and-affordances.md` |
 
-Address the simulator by UDID, never `booted`. With more than one simulator
-booted, `simctl` picks one of them for `booted`, so an AX5 or Dark setting can
-land on a device nobody captured, and the verdict then describes a configuration
-nobody saw. Take the UDID from `session_show_defaults` (the XcodeBuildMCP
-session's simulator) or `xcrun simctl list devices booted`, use the same UDID for
-every capture and setting in the run, and record it in `manifest.json`.
+Address the simulator by UDID, never `booted`: with more than one booted, `simctl`
+picks one of them, and an AX5 or Dark setting lands on a device nobody captured.
+Use one UDID for every capture and setting in the run, and record it in
+`manifest.json`.
 
-`snapshot_ui` is the single highest-value capture in an iOS review: it returns
-the accessibility hierarchy with frames, which simultaneously answers "what does
-VoiceOver see", "is this target 44pt", and "does this clip".
+The XcodeBuildMCP tools read the project, scheme and simulator from session defaults
+and fail while the ones they need are unset. Call `session_show_defaults` and fill in
+what is null with `session_set_defaults`: for `simulatorId`, the UDID the dispatch
+names, else one from `list_sims`. Agents running in parallel share one set of
+defaults, so when they already name another project or simulator than yours, do not
+change them. Work by UDID instead, as when the MCP tools are missing:
+`xcodebuild -destination id=<UDID>`, `xcrun simctl` for launching, settings and
+screenshots, and `axe describe-ui --udid <UDID>`, where that CLI is installed, for the
+hierarchy with frames.
 
 ## Run directory
 
@@ -268,20 +270,6 @@ Map evidence quality onto the confidence enum in
 | Preference with no measured cost | Taste note |
 
 Whoever merges the findings (the team lead, or the session in a skill that merges) downgrades anything above its cap.
-
-## Anti-patterns
-
-| Wrong | Why it fails |
-|---|---|
-| A point measurement estimated from a screenshot | Unreliable; one wrong number discredits the report |
-| Contrast sampled from an image | Measures the image, not the resolved colour |
-| A single hex value as a contrast claim | Semantic colours resolve per appearance and per Increase Contrast |
-| Claiming a runtime behaviour from source without labelling it inferred | Presents a guess as an observation |
-| A clean accessibility or adaptive verdict from one default-configuration screenshot | The evidence could not contain the defect class |
-| Not stating the mode | The reader cannot calibrate anything in the report |
-| Reporting an unreached state as absent | Two different findings; only one is true |
-| A haptic, hitch, VoiceOver or launch claim graded from a Simulator run as if observed | The Simulator cannot show any of the four |
-| Grading a blank, wrong-screen or mid-transition capture | It shows a configuration nobody saw; recapture once, then record it `not exercised` |
 
 ## See also
 

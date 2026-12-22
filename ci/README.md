@@ -69,14 +69,17 @@ All four, with no soft option:
 1. A schema-valid artifact exists for the reviewed sha.
 2. `schemaVersion` matches the schema's `const` exactly.
 3. Every present verdict, plus `overall`, is `GREEN`.
-4. `blocker_findings` is empty **and** no `CRITICAL` appears anywhere.
+4. `blocker_findings` is empty **and** no `CRITICAL` appears anywhere. On a diff,
+   `blocker_findings` and `high_findings` hold only what the change introduced
+   or worsened.
 
 `YELLOW` fails. `NOT_ASSESSED` fails.
 
 **`NOT_ASSESSED` failing is deliberate.** It is what a review returns when its
 evidence could not reach a dimension -- a screenshots-only pass cannot judge task
-flow or adaptive layout. Treating it as a pass would make "review less" the
-cheapest route to a green build, inverting the whole evidence rule in
+flow or adaptive layout, and a performance review with no device trace returns it
+unless the source already proves lag. Treating it as a pass would make "review
+less" the cheapest route to a green build, inverting the whole evidence rule in
 `references/review/02-evidence-pipeline.md`. A gate that cannot see a dimension
 has not cleared it.
 

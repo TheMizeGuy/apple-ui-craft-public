@@ -12,7 +12,7 @@ This skill dispatches agents in two stages:
 
 ### Stage 1: Design
 
-Resolve the plugin root first: `${CLAUDE_PLUGIN_ROOT}` is substituted with this plugin's install root when the skill loads (fallback: the parent of this skill's base directory, two levels up from `skills/design-ios/SKILL.md`). Dispatch `apple-ui-craft:apple-ui-architect` with the `PLUGIN ROOT: <root>` and `REFERENCES: <root>/references/` lines (the architect resolves every `references/...` path from them), and:
+The plugin root is `${CLAUDE_PLUGIN_ROOT}`, substituted when the skill loads (fallback: two levels up from this skill's base directory). Dispatch `apple-ui-craft:apple-ui-architect` with the `PLUGIN ROOT: <root>` and `REFERENCES: <root>/references/` lines (the architect resolves every `references/...` path from them), and:
 - The user's design request
 - Project context (if a project exists: deployment target, existing navigation, design patterns, color conventions)
 - Instruction to read relevant reference files before designing
@@ -28,7 +28,7 @@ Gather project context BEFORE dispatching -- the architect designs against these
 | Product context (optional) | `PRODUCT.md` at the project root, then `.agents/context/`, then `docs/` (named `PRODUCT.md`, `Product.md` or `product.md`; the first found wins). Pass its Platform, Users, Product Purpose, Operating Context, Brand Commitments and Accessibility & Inclusion sections into the dispatch |
 | Design record (optional) | `DESIGN.md` by the same lookup (`DESIGN.md`, `Design.md` or `design.md`). Pass its frontmatter `colors` and `typography` tokens and its Overview and Do's and Don'ts sections as brand intent; web units (rem, px) become a Dynamic Type text style through `relativeTo:`, never a fixed size |
 
-Both files are read-only and optional: this skill never writes, creates or interviews for them, and a missing file is a no-op the report does not mention. The request and the existing code outrank them; they outrank inference. A `## Platform` of `web` describes another surface of the product and grounds only users and context.
+Both files are optional and read-only here, and the report does not mention a missing one. The request and the existing code outrank them; they outrank inference. A `## Platform` of `web` describes another surface of the product and grounds only users and context.
 
 No project (greenfield): default to an iOS 26 deployment target (the Liquid Glass floor, which reaches iOS 26 and 27 devices) with iOS 27 APIs behind `#available(iOS 27, *)` where they are the better tool, `NavigationStack`, semantic colors only -- and state those assumptions explicitly in the dispatch. A user who names iOS 27 as the target gets the iOS 27 APIs directly, with no fallbacks.
 
@@ -93,11 +93,11 @@ Any failed check goes back to the producing stage with the concrete gap named --
 
 ## Execution mode
 
-The session picks the model for each dispatch; the plugin sets no model or effort level. When the design scope is small, produce the design inline in the main context instead of dispatching a separate agent -- without weakening the accessibility-engineer's read-only guarantee in Stage 2. Shared mechanics: `references/_scaffolding/dispatch-protocol.md`.
+The session picks the model for each dispatch. When the design scope is small, you may produce the design inline. Stage 2 is still dispatched, because whoever wrote the design does not audit it. Shared mechanics: `references/_scaffolding/dispatch-protocol.md`.
 
 ## Fanning out on a wide scope
 
-A design spanning several component families can be scaffolded in parallel once the architecture is set. Dispatch mechanics: `references/_scaffolding/dispatch-protocol.md`. On an ordinary scope, run the standard architect + accessibility-pass dispatch above unchanged.
+A design spanning several component families can be scaffolded in parallel once the architecture is set. Dispatch mechanics: `references/_scaffolding/dispatch-protocol.md`. On an ordinary scope, use the dispatch above.
 
 **Split of labor**
 

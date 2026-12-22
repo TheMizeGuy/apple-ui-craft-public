@@ -5,7 +5,7 @@
 
 Apple's most significant visual redesign since iOS 7. Replaces the flat/material design language with a translucent glass metaphor across all platforms, shipping since iOS 26.0.
 
-iOS 27 added, renamed and deprecated exactly zero `Glass` symbols. Every API below still reports a 26.0 floor, so gating a glass call site behind `#available(iOS 27, *)` is wrong and demanding new glass call sites in a 27-era codebase is wrong. What iOS 27 changed is the escape hatch: the system now ignores `UIDesignRequiresCompatibility`, so a rebuild against the 27 SDK renders with Liquid Glass whether the app opted in or not. Glass-layer correctness is shipping-blocking, not a migration plan. Get the variant set and the container model wrong and glass either won't compile or won't blend -- both are common, both are covered below.
+iOS 27 added, renamed and deprecated no `Glass` symbols. Every API below still reports a 26.0 floor, so gating a glass call site behind `#available(iOS 27, *)` is wrong, and so is demanding new glass call sites in a 27-era codebase. What changed is behavior: a rebuild against the 27 SDK renders with Liquid Glass whether the app opted in or not (see `UIDesignRequiresCompatibility` below), and scroll edges can draw harder.
 
 ## Design properties
 
@@ -142,14 +142,16 @@ Button("Overlay") { }
 
 ### Scroll edge effects
 
-The effect that keeps a floating bar's controls visually distinct from the content scrolling under it. `scrollEdgeEffectStyle(_ style: ScrollEdgeEffectStyle?, for edges: Edge.Set)` is iOS 26.0 and unchanged in iOS 27; the HIG guidance around it is not.
+Keeps a floating bar's controls distinct from the content scrolling under it. `scrollEdgeEffectStyle(_ style: ScrollEdgeEffectStyle?, for edges: Edge.Set)` is iOS 26.0, and the symbol is the same in iOS 27. What `.automatic` draws is not fixed: Apple documents only that the system picks the style by platform and context. Developers report that in an app built with the iOS 27 SDK and running on iOS 27 it resolves to the hard look on navigation bars and `safeAreaBar`, where iOS 26 drew the soft one (not in Apple's documentation or release notes).
 
 ```swift
 ScrollView { content }
     .scrollEdgeEffectStyle(.automatic, for: .top)   // iOS 26.0+
 ```
 
-- **Prefer `.automatic`.** It is more opaque for a top toolbar carrying many controls, for text outside Liquid Glass controls, and for pinned table headers. A hand-picked non-automatic style (`.soft`, say) shipped without contrast testing is a finding, not a style choice.
+- **Prefer `.automatic`.** It is more opaque for a top toolbar carrying many controls, for text outside Liquid Glass controls, and for pinned table headers. `.soft` that a capture shows failing contrast is a finding, not a style choice.
+- **Do not add `.hard` on iOS 27 to hide text under a bar.** Apple calls it "a linear, nearly opaque boundary"; on one app's sheets it drew a tinted band and a dividing line with nothing scrolled under it (one measurement, iOS 27). Capture any explicit style at rest and mid-scroll, on each major iOS version the app supports.
+- **From source alone, how an edge draws is an open question, never a finding**, whatever style is set. Name the capture that would settle it.
 - **Only where something floats.** "Scroll edge effects aren't decorative. They don't block or darken like overlays; they exist to ensure controls stay visually distinct." No floating chrome above the scroll view means no effect.
 - **One effect per view**, and each pane of an iPad or Mac split view keeps its own at a consistent height. Mismatched heights across panes read as a bug.
 
@@ -262,11 +264,11 @@ func adaptiveGlass(_ shape: some Shape) -> some View {
 
 The Info.plist escape hatch that let an iOS 26 app keep the pre-Liquid-Glass look no longer does anything. Apple: "The system ignores this key when you build for iOS 27 or later, iPadOS 27 or later, Mac Catalyst 27 or later, macOS 27 or later, or tvOS 27 or later."
 
-So an app rebuilt against the iOS 27 SDK renders with Liquid Glass regardless of what it declares, and "we set the compatibility key, we'll adopt later" is not a plan anymore. Treat glass-layer correctness -- custom bar backgrounds, glass-on-glass nesting, contrast under `.clear` -- as shipping-blocking for any 27-SDK build, and flag a lingering `UIDesignRequiresCompatibility` entry as dead configuration to delete.
+So treat glass-layer correctness -- custom bar backgrounds, glass-on-glass nesting, contrast under `.clear` -- as shipping-blocking for any 27-SDK build, and flag a lingering `UIDesignRequiresCompatibility` entry as dead configuration to delete.
 
 ## Performance
 
-Glass rendering is GPU-composited. iOS 26's device floor (approximately A13 / iPhone 11 and later) makes per-device-era frame-rate warnings moot -- any hardware that can install iOS 26 can run Liquid Glass. For screens with many independent glass elements, profile with Instruments on real hardware and coalesce the elements into one `GlassEffectContainer` (see above) instead of nesting standalone `.glassEffect()` calls -- that consolidation, not a device-generation table, is the actual performance lever.
+Glass rendering is GPU-composited, and any hardware that can install iOS 26 can run it. For screens with many independent glass elements, profile with Instruments on real hardware and coalesce the elements into one `GlassEffectContainer` (see above) instead of nesting standalone `.glassEffect()` calls.
 
 ## See also
 

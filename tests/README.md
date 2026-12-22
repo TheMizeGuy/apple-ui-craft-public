@@ -411,6 +411,27 @@ fixture changed, and none of those edits was made against a miss on these
 fixtures, so the run is recorded as blind. One run does not separate the higher
 precision from run-to-run variation.
 
+What changed since run 6: the text of the reviewer and of `review/01` to
+`review/04`, and one new dimension 8 row (copy that repeats what stands beside it,
+or says the same on every row). The six runs describe the earlier text, and no
+run has measured this one.
+
+### Runs 7 and 8, 2026-12-21 (17 fixtures, 24 labels, blind)
+
+`tests/corpus/blind-2026-12-21-run1.json` and `run2.json`: two dispatches of the 0.8.0 reviewer
+text, model class opus, Source mode, with the findings written to a file. The same prompt was run
+twice on the 0.7.3 text the same day, so the rows compare like with like.
+
+| Text | Recall | Precision | Incidental on clean controls |
+|---|---|---|---|
+| 0.7.3 | 0.917, 0.917 | 0.595, 0.550 | 1 and 0, 1 and 0 (tolerance 1) |
+| 0.8.0 | 0.875, 0.917 | 0.553, 0.564 | 1 and 0, 1 and 0 (tolerance 1) |
+
+Neither text clears the 0.8 precision gate with this prompt. As in runs 3 to 5, most of the loss
+is findings on defects the fixtures carry without a label. The incidental finding on
+`adaptive-clean-control.swift` is the same in all four runs: the edit screen opens with an empty
+name.
+
 ## Changing the corpus
 
 `labels.json` and the references move together. A `ruleRef` here whose defect is

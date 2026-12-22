@@ -1,9 +1,8 @@
 # Dispatch protocol
 
-Shared dispatch mechanics for every apple-ui-craft skill. Skills state WHAT to scope (their
-split-of-labor table plus dimension-specific reference sets); this file states HOW to dispatch.
-Keeping these rules in one file is deliberate: per-skill copies of them drift out of sync.
-The last section, the optional memory query, is the one part the agents read too.
+Shared dispatch mechanics for every apple-ui-craft skill. Skills state WHAT to scope; this file
+states HOW to dispatch. The last section, the optional memory query, is the one part the agents
+read too.
 
 ## Dispatch policy
 
@@ -26,11 +25,9 @@ The last section, the optional memory query, is the one part the agents read too
   exception is `craft-ios-ui`: `craft-team-lead` needs the `Agent` tool to dispatch its team,
   and `Agent` access depends on runtime tool grants and nesting depth, so the lead is
   dispatched as `general-purpose` with its agent-file body inlined as the prompt prefix.
-- The lead also inlines each of its five specialists' bodies under `general-purpose`. A
-  specialist needs no `Agent` tool, and that dispatch drops its read-only tool grant (its
-  frontmatter carries no `Edit` or `Write`), so each specialist prompt states that it is
-  read-only: the inlined body carries the specialist's own read-only rule, which is why the
-  body goes in whole.
+- The lead also inlines each of its five specialists' bodies under `general-purpose`. That drops
+  the specialist's read-only tool grant, so the read-only rule in its body is what keeps it
+  read-only: inline the body whole.
 
 ```
 Agent({
@@ -42,16 +39,18 @@ Agent({
 
 - Every dispatch prompt carries `PLUGIN ROOT: <abs>` and `REFERENCES: <abs>/references/`;
   a specialist that cannot resolve `references/` reviews from memory and says so.
-- A small stage runs inline in the main context. Dispatching buys a separate scope and a
-  separate context window -- it is not a step every stage has to pass through.
+- A small stage can run inline in the main context, still read-only. The author of a change does
+  not review it alone: the session or agent that wrote it dispatches at least one specialist, or,
+  when it cannot dispatch, reports its result as a self-check and writes no review ledger.
 
 ## Fan-out
 
-- Size the team before dispatching it and say the count. Group the scope into screen groups,
-  surfaces, component families or file sets that one agent can read carefully -- several
-  related screens to an agent rather than one agent per screen or file, and never a
-  round-number quota -- and stay inside any agent ceiling the session's rules set. A scope one
-  agent can read carefully needs no split.
+- Size the team before dispatching it and say the count. On a diff, read the diff first and
+  dispatch the specialists whose dimensions it can change; the report names the others as
+  unaffected, with the reason, and gives them no verdict. When unsure whether the diff reaches a
+  dimension, dispatch it.
+- Split a scope only when one agent cannot read it carefully, into groups of related screens,
+  surfaces, component families or files, inside any agent ceiling the session's rules set.
 - Every dispatch loop carries a hard iteration cap.
 - Agents writing files in parallel use `isolation: "worktree"`; read-only sweeps do not.
 

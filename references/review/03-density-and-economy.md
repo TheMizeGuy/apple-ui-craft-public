@@ -2,22 +2,11 @@
 
 > Owner: `references/review/03-density-and-economy.md` owns the WASTE question: does the screen earn the space and the time it takes. `references/design/06-layout-spacing.md` owns the spacing metrics themselves; `references/usability/05-adaptive-review-method.md` owns whether a layout SURVIVES a large window. This file owns whether it USES one. Cite, don't restate.
 
-Every other dimension in this plugin is a rule against excess: too much motion,
-too much contrast, too many accents, too many taps. This is the only one against
-waste, and a screen can pass all of them while using half the window and three
-times the scroll it needs.
-
-## Why this file exists
-
-`references/design/06-layout-spacing.md` already lists "Same layout iPhone +
-iPad -- wastes iPad screen" as an anti-pattern. It has sat there as a sentence
-with no threshold and no measurement, which means it has never once produced a
-finding, because a reviewer with no number cannot rank a well-rendered screen as
-broken. Waste feels like taste. Ranked as taste, it never survives triage, and
-the iPad build ships as a stretched phone forever.
-
-The fix is arithmetic. Every rule below carries a number, so the finding carries
-a measurement and stops being an opinion.
+Every other dimension in this plugin guards against excess: too much motion, too
+many accents, too many taps. This is the only one against waste, and a screen can
+pass all of them while using half the window, three times the scroll and twice the
+words it needs. Waste feels like taste, so every rule below carries a number, and
+the finding carries a measurement.
 
 ## The Apple way
 
@@ -36,7 +25,7 @@ constrained to a readable measure spends it on legibility. A single centred
 column of rows, each holding a label and a value 700pt apart, spends it on
 nothing.
 
-## The four failures
+## The five failures
 
 | Failure | What it looks like on iOS |
 |---|---|
@@ -44,6 +33,7 @@ nothing.
 | **Internal distribution** | A row whose label is pinned to a fixed width and whose value is sized by the leftover, so a 6-character value occupies 600pt |
 | **Length against content** | A screen that scrolls three window-heights to show nine items, half of it the same nine items rendered a second and third way |
 | **Distance** | An action a screen-height away from the thing it acts on, or two controls scoping the same object separated by everything else on the screen |
+| **Words** | A caption that repeats the row above it, a footer that explains what the label already says, the same fact on every row |
 
 ## Thresholds
 
@@ -64,7 +54,7 @@ Each row is a finding when it is exceeded AND the exemption does not apply.
 
 ## The leftover-sizing rule
 
-The most mechanical of the four, and the easiest to find in source.
+The most mechanical failure, and the easiest to find in source.
 
 ```swift
 // WASTE: the value is sized by what is left over. On a 1024pt iPad the label
@@ -88,16 +78,13 @@ HStack {
 .frame(maxWidth: .infinity)    // centred inside the window, deliberately
 ```
 
-`Spacer()` is the leftover operator. Every `Spacer()` between two pieces of
-content on a regular-width screen is a decision to spend the surplus on nothing.
-Sometimes that is right (a label and its value at opposite ends of a row is a
-legible pattern at phone width). At 1024pt it usually is not, and the fix is a
-measure cap on the row, not a wider gap.
+Every `Spacer()` between two pieces of content on a regular-width screen spends the
+surplus on nothing. A label and its value at opposite ends of a row is legible at
+phone width. At 1024pt it usually is not, and the fix is a measure cap on the row.
 
 ## The iPad question
 
-The single highest-value check in this file. Ask it on every regular-width
-screen:
+Ask it on every regular-width screen:
 
 1. Is the content list-plus-detail? Then it should be a `NavigationSplitView`,
    and a single column is a HIGH finding.
@@ -132,10 +119,6 @@ array does not, and a two-column grid on a 13-inch iPad is its own waste finding
 
 ## The repetition failure
 
-A screen that renders the same nine items as a summary card, then a chart, then a
-list is three times as long as it needs to be and the operator scrolls past two
-copies to reach the one they wanted. The rule:
-
 - Two renderings of one entity set is the maximum, and the second must add
   something the first cannot show.
 - Past two, or when the second adds nothing, collapse the extras behind a
@@ -150,7 +133,15 @@ Picker("View", selection: $presentation) {
 .pickerStyle(.segmented)
 ```
 
-## Copy in front of controls
+## Copy that earns its place
+
+A string stays when someone would act differently without it. Recommend deleting
+one that fails that test, or that repeats what stands beside it, whatever its
+length, and say a fact true of every row once, in the section header or footer.
+Warnings, consent, legal lines and accessibility labels are exempt, and so are
+strings the project requires.
+
+For what survives, the budgets are ceilings, never a reason to keep or add a sentence:
 
 | Surface | Budget |
 |---|---|
@@ -160,8 +151,7 @@ Picker("View", selection: $presentation) {
 | An alert message | 25 words |
 | An empty-state description | 15 words |
 
-Past the budget the copy is doing work the interface should do. A toggle needing
-sixty words of explanation is a toggle whose label is wrong.
+A toggle needing sixty words of explanation is a toggle whose label is wrong.
 
 ## How to measure
 
@@ -177,7 +167,8 @@ utilisation is arithmetic:
 ```
 
 Scroll length: capture the content height from the scroll view's frame in the
-hierarchy, divide by the window height.
+hierarchy, divide by the window height. Copy: count the words, or the rows that
+repeat them; every mode can.
 
 **Mode B, source.** Three greps find most of it:
 
@@ -209,13 +200,9 @@ values. State it as a fraction of the image, not in points.
 |---|---|
 | CRITICAL | Not a severity this dimension normally reaches. Waste that makes content unreachable is an adaptive finding, not a density one |
 | HIGH | An iPad or Mac window running a stretched phone layout; content under 60% of the window with no reading-measure reason and no second column; a screen more than twice its needed length with nothing collapsible; the same entity set rendered three times; a value sized by the leftover at more than 400pt |
-| MEDIUM | A section over 40% of the scroll that is not the primary; copy over the budget in front of a control; a fixed-column grid that cannot grow; a `.large`-only sheet for content that fits `.medium`; an action a window-width from its object |
+| MEDIUM | A section over 40% of the scroll that is not the primary; copy over its budget, or repeating what stands beside it or on every row; a fixed-column grid that cannot grow; a `.large`-only sheet for content that fits `.medium`; an action a window-width from its object |
 | LOW | Slightly loose proportions with a measurement; a `systemLarge` widget under-using its family |
 | NIT | Waste with no measurement attached. If you did not measure it, it is a preference |
-
-**The last row is the discipline.** A density finding without a number is a
-taste note wearing a severity tag, and it will be dismissed. With a number it is
-unarguable.
 
 ## Anti-patterns
 
@@ -226,7 +213,7 @@ unarguable.
 | `frame(maxWidth: .infinity)` on a bounded control | A 900pt Save button | Size to content, or cap it |
 | `GridItem(.fixed(300))` in a fixed-count array | Cannot gain columns | `.adaptive(minimum:maximum:)` |
 | Three renderings of one entity set | Two copies to scroll past | One region, a segmented picker |
-| A 60-word `Section` footer | The label is doing the wrong job | Fix the label |
+| Shortening a line that should go, or adding one to explain a weak label | The words stay, and so does the weak label | Delete the line, fix the label |
 | `.large` as the only detent for a 3-field sheet | Covers the context for no reason | Offer `.medium` |
 | Answering dead space with more padding | Arranges the waste symmetrically rather than spending it | Spend it on a column, or cap the measure |
 | Flagging a reading measure as waste | Legibility is a legitimate use of width | Check the exemption before writing the finding |

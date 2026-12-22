@@ -40,8 +40,8 @@ Manual alternative: `git clone https://github.com/TheMizeGuy/apple-ui-craft-publ
 | Skill | Triggers | Specialists |
 |---|---|---|
 | `apple-ui-craft:design-ios` | "design a [screen/flow/component]", "build me a [screen]" | architect (+ a11y pass) |
-| `apple-ui-craft:review-ios-ui` | "review my iOS UI", "check this screen", "HIG review" | 3 (visual + motion + a11y) |
-| `apple-ui-craft:optimize-ios-ui` | "optimize animations", "fix scroll jank", "add haptics" | 2 (animation-haptics + performance) |
+| `apple-ui-craft:review-ios-ui` | "review my iOS UI", "check this screen", "HIG review" | up to 3 (visual + motion + a11y) |
+| `apple-ui-craft:optimize-ios-ui` | "optimize animations", "fix scroll jank", "add haptics" | up to 2 (animation-haptics + performance) |
 | `apple-ui-craft:craft-ios-ui` | "make this feel Apple-native", "full UI pass", "make this god tier" | 5 + team lead |
 | `apple-ui-craft:audit-accessibility` | "audit my app for accessibility", "VoiceOver review", "WCAG check" | accessibility (solo, deep) |
 | `apple-ui-craft:integrate-platform` | "make my app feel native beyond the UI", "should I build a widget/Live Activity?" | platform (solo) |

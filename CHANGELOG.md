@@ -2,6 +2,16 @@
 
 All notable changes to `apple-ui-craft` are documented here.
 
+## 0.8.0 -- 2026-12-21
+
+- A review of a diff is staffed by what the diff can affect: `review-ios-ui` and `optimize-ios-ui` send only those specialists and name the rest as unaffected. The author of a change no longer reviews it alone.
+- Findings on a diff say whether the change introduced them. Older defects are listed separately and never set a verdict.
+- SMOOTH and ADEQUATE performance verdicts need a device trace; a source-only review returns NOT ASSESSED with its finding counts.
+- Agents may set the simulator their tools need. Accessibility audits drop tables they could not fill.
+- Copy that repeats its neighbour is a finding, with deletion as the fix, except where values can differ by row or the system repeats a title.
+- The Liquid Glass reference says how scroll edges can draw differently on iOS 27 and marks what Apple does not document. From source alone that is an open question, never a finding.
+- Two blind runs over the corpus are recorded in `tests/README.md`: recall 0.875 and 0.917, precision 0.553 and 0.564, both clean controls within tolerance. The previous text read 0.917 and 0.917, 0.595 and 0.550 with the same prompt on the same day.
+
 ## 0.7.3 -- 2026-12-21
 
 - API checks use the Context7 CLI. The architect and the five review agents verify an API with `ctx7 docs <library ID> "<API shape>"` in Bash, where they named an MCP tool that many sessions do not have. When `ctx7` is not installed or finds nothing, the floor registry, `methodology/04` and Apple's DocC symbol JSON verify an API as before. The `mcp__context7__*` names leave all seven agents' `tools:` lines.

@@ -2,10 +2,8 @@
 
 > Owner: `references/review/04-run-artifacts.md` owns both persisted data contracts -- the review ledger a skill writes into the REVIEWED repo, and the CI verdict artifact a gate consumes. Finding shape, severity and confidence come from `references/review/01-finding-format.md`; this file owns only what gets written to disk and how it is read back. Both schemas are versioned independently.
 
-A review that leaves nothing behind cannot answer the second-most-useful
-question a user asks, which is not "what is wrong" but **"what changed since
-last time"**. These two files are how the plugin answers it, and how a CI job
-can act on a verdict it did not itself produce.
+These two files answer **"what changed since last time"**, and let a CI job act on
+a verdict it did not itself produce.
 
 ## Finding (canonical, used in both artifacts)
 
@@ -33,7 +31,10 @@ registry lives in `references/review/01-finding-format.md`, and the CI schema's
 **Path (in the reviewed repo, not this one):** `.claude/apple-ui-craft/last-review.json`
 
 Written on every run, without asking, by `review-ios-ui`, `craft-ios-ui`,
-`optimize-ios-ui`, `audit-accessibility` and `integrate-platform`.
+`optimize-ios-ui`, `audit-accessibility` and `integrate-platform`, except a
+self-check by the change's own author
+(`references/_scaffolding/dispatch-protocol.md#dispatch-mechanics`).
+`findings` holds every finding, the pre-existing ones of a diff included.
 `design-ios` writes none: it generates rather than reviews, so it has no prior
 run to diff against.
 
@@ -78,9 +79,8 @@ NEW), never an error. A ledger from a different `scope` is not a prior run for
 this scope; either diff against nothing or say which scope you are comparing to.
 
 Nothing outside this plugin parses the ledger, so its `schemaVersion` is
-informational rather than enforced. Every skill that writes one must still write
-the same shape: a ledger written by one skill and read by another is the entire
-point.
+informational, but every skill writes the same shape, because one reads what
+another wrote.
 
 ## CI verdict artifact, schema v1
 
@@ -138,9 +138,9 @@ family and the lower colour wins. NOT ASSESSED on either makes the key `NOT_ASSE
 
 **`NOT_ASSESSED` is a first-class value on the five evidence-bounded keys (`usability`,
 `adaptive`, `accessibility`, `motion`, `performance`) and it FAILS the gate.** That is deliberate. The alternative -- treating it as a pass --
-would make a screenshots-only review a way to get a green build, which inverts
-the entire evidence rule in `references/review/02-evidence-pipeline.md`. A gate
-that cannot see a dimension has not cleared it.
+would make a screenshots-only review, or a performance review with no device
+trace, a way to get a green build. A gate that cannot see a dimension has not
+cleared it.
 
 `platform` and `density` may be omitted, because only those two can be
 genuinely inapplicable to a project.
@@ -157,8 +157,10 @@ genuinely inapplicable to a project.
    carries `severity: "CRITICAL"`. A GREEN verdict shipped alongside a blocker is
    a self-contradicting artifact, not a judgement call.
 
-There is no soft pass. `YELLOW` fails. `NOT_ASSESSED` fails. A missing artifact,
-a malformed one, a wrong `schemaVersion`, and a sha mismatch all fail.
+There is no soft pass: `YELLOW` and `NOT_ASSESSED` fail, and so does a missing or
+malformed artifact or a sha mismatch. On a diff, the two findings arrays hold only
+what the change introduced or worsened
+(`references/review/01-finding-format.md#origin-on-a-diff`).
 
 ### The sha binding, and why it is not HEAD
 
@@ -200,8 +202,7 @@ the wrong field.
 | `craft-ios-ui` | yes | **yes, on request** -- the only skill that runs every specialist, so the only one that can fill the required verdicts honestly |
 
 A partial pass never writes a padded artifact with invented verdicts. It points
-the user at `craft-ios-ui` instead. That restriction is the whole reason the
-required-verdict set can be trusted.
+the user at `craft-ios-ui` instead.
 
 ## See also
 
