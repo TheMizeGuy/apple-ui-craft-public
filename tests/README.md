@@ -145,8 +145,8 @@ a finding that repeats a ruleRef anywhere in its text.
    repository so nothing under `tests/` is in reach. To measure a text that no
    session has loaded, copy `agents/` there too, tell a `general-purpose` agent
    to work as the reviewer the copied file defines, and name the copy on a
-   `PLUGIN ROOT:` line. `CHANGELOG.md` stays out of the copy, because it names
-   defects the fixtures plant.
+   `PLUGIN ROOT:` line. `README.md` and `CHANGELOG.md` stay out of the copy,
+   because they name defects the fixtures plant.
 
    > Review every Swift file in `<dir>`. Each file is a standalone snippet;
    > type names repeat across files and do not share a module. Emit your
@@ -170,21 +170,47 @@ reflow, the reading measure, the safe-area inset, the dismiss guard and the
 double-submit guard, and in `conformance-clean-control.swift` the required-step
 note and the `MARK` lines. They describe a construct, not a verdict.
 
-**Every blind run is recorded, in order, never replaced.** Record each here and
-in the CHANGELOG as a measurement, not a gate: the date, the fixture set and
-label count, the reviewer's model class, recall, precision, the incidental
-findings on each clean control, and what changed since the previous run. A run
-is blind when nothing in the reviewer, the scorer or the labels was edited in
-response to an earlier run's misses on these fixtures. The reviewer may still
-change for other reasons (a rule added with its own fixture, a clean control
-corrected), and the next run then measures the new state. A run after a
-dimension row was sharpened against misses on these fixtures is reported as
-`not blind (fixtures seen)`, because that fits the reviewer to the test set,
-and a fresh blind number then needs fresh fixtures. A miss is reported and its
-dimension row sharpened, never a label edited; a sequence of runs with a
-climbing number over unchanged fixtures is the record of exactly that. The
-baseline a future fresh-fixture run compares against is the latest blind run
-over the shipped corpus.
+**Every blind run is recorded, in order, never replaced.** One pair is recorded
+by its scores alone: the findings of the two 0.7.3 runs beside runs 7 and 8 were
+not kept. Record each run here and in the CHANGELOG as a measurement, not a
+gate: the date, the fixture set and label count, the reviewer's model class,
+recall, precision, the incidental findings on each clean control, and what
+changed since the previous run. A run is blind when nothing in the reviewer, the
+scorer or the labels was edited in response to an earlier run's misses on these
+fixtures. The reviewer may still change for other reasons (a rule added with its
+own fixture, a clean control corrected), and the next run then measures the new
+state. A run after a dimension row was sharpened against misses on these
+fixtures is reported as `not blind (fixtures seen)`, because that fits the
+reviewer to the test set, and a fresh blind number then needs fresh fixtures. A
+miss is reported and its dimension row sharpened, never a label edited; a
+sequence of runs with a climbing number over unchanged fixtures is the record of
+exactly that. The baseline a future fresh-fixture run compares against is the
+latest blind run over the shipped corpus.
+
+### All runs
+
+Scores are the current scorer's, run 1 over the 23 labels of its day (today's 24
+give it a recall of 0.792). A run meets the pass mark with recall and precision
+of at least 0.8 and at most one finding on each clean control (listed below as
+adaptive and conformance). Only run 6 does. Every other run misses precision,
+runs 1, 9 and 10 a clean control as well, and run 3 recall.
+
+| Run | Date | Plugin text | Model class | Recall | Precision | Clean controls | Pass mark |
+|---|---|---|---|---|---|---|---|
+| 1 | 2026-10-26 | 0.7.0 draft | opus | 0.826 | 0.633 | 2 and 2 | missed |
+| 2 | 2026-10-26 | 0.7.0 | opus | 0.875 | 0.778 | 0 and 0 | missed |
+| 3 | 2026-11-09 | 0.7.0 | fable | 0.750 | 0.545 | 0 and 0 | missed |
+| 4 | 2026-11-09 | 0.7.0 | fable | 0.917 | 0.733 | 0 and 0 | missed |
+| 5 | 2026-11-09 | 0.7.0 | opus | 0.958 | 0.742 | 0 and 0 | missed |
+| 6 | 2026-11-09 | 0.7.1 | fable | 0.917 | 0.846 | 0 and 0 | met |
+| 7 | 2026-12-21 | 0.8.0 | opus | 0.875 | 0.553 | 1 and 0 | missed |
+| 8 | 2026-12-21 | 0.8.0 | opus | 0.917 | 0.564 | 1 and 0 | missed |
+| 9 | 2026-12-22 | 0.9.0 | opus | 0.875 | 0.457 | 2 and 3 | missed |
+| 10 | 2026-12-22 | 0.9.0 | opus | 0.917 | 0.537 | 1 and 2 | missed |
+
+A finding that matches no label is not always a false alarm. The fixtures hold
+real defects that nobody has labelled, and precision counts each one against the
+reviewer. The sections below say what they are.
 
 ### Run 1, 2026-10-26 (17 fixtures, 23 labels, blind)
 
@@ -453,11 +479,23 @@ opus, Source mode, findings written to a file.
 | 0.8.0 | 0.875, 0.917 | 0.553, 0.564 | 26, 26 | 1 and 0, 1 and 0 (tolerance 1) |
 | 0.9.0 | 0.875, 0.917 | 0.457, 0.537 | 22, 23 | 2 and 3, 1 and 2 (tolerance 1) |
 
-The new text finds as much, holds fewer merges and files more below HIGH. None of its findings on the clean
-controls flags a construct the references prescribe. Three are slips in the fixtures: the edit screen opens with
-an empty name, the chosen map style never reaches the map, and the corner snapping picks the wrong side in a
-right-to-left language. The other four are judgement at MEDIUM or LOW. Both runs name the lost sheet draft,
-which the scorer counts as a miss because they cite another section.
+Neither run meets the pass mark. Precision is under 0.8, and a clean control may draw one finding at most,
+where run 9 filed 2 and 3 and run 10 filed 1 and 2.
+
+The new text finds as much, holds fewer merges and files more below HIGH. The two runs hold 44 findings that
+match no label. Read against the fixtures, they are:
+
+- 3 labelled defects that did not pair: the lost sheet draft in both runs, once under another section and once
+  on the line that presents the sheet, and the fixed 32pt icon in run 9, under another section.
+- 8 findings on the clean controls. None flags a construct the references prescribe. Four come from three slips
+  in the fixtures: the edit screen opens with an empty name, the chosen map style never reaches the map, and the
+  corner snapping picks the wrong side in a right-to-left language. The other four are judgement at MEDIUM or LOW.
+- 33 findings on the other fixtures. 32 can be checked in the code, among them the empty state that five lists
+  lack, a send that closes the sheet before its result and a search that misses on case. The other, the height
+  of two bar buttons, needs a screen.
+
+So most of the lost precision is on things that are in the code without a label, not on false alarms. Which of
+them get a label is a corpus decision, and it is not made against a run.
 
 ## Changing the corpus
 

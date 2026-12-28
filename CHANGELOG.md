@@ -2,6 +2,14 @@
 
 All notable changes to `apple-ui-craft` are documented here.
 
+## Unreleased
+
+Documentation only: the plugin works as it did in 0.9.0.
+
+- The README shows a finding from a recorded review, says how much the reviewer found in the last two test runs and where it fell short, and says what has never been measured. It names the six agents and links the two optional tools. In the public repository it asks for an issue instead of a pull request, because each release overwrites the files there.
+- `tests/README.md` lists all ten test runs in one table. Only run 6 meets the pass mark. It says why runs 9 and 10, the ones of 0.9.0, do not, what their unmatched findings are, and that the findings of the two 0.7.3 runs were not kept.
+- Entries 0.2.7, 0.3.0 and 0.5.0 to 0.5.2 say what changed for you, without remarks about the author's own setup.
+
 ## 0.9.0 -- 2026-12-22
 
 How a run goes:
@@ -190,14 +198,14 @@ The HIG topics still below the line are a documented scope boundary (SharePlay, 
 
 ### The Fable lane is withdrawn; every dispatched agent pins Opus 5 again
 
-Owner directive 2026-09-02 reverses the 2026-09-01 lane that shipped in 0.5.0: it drained
-the weekly Fable allowance in a day. Every dispatched agent -- the five specialist
-reviewers, the architect, and `craft-team-lead` when it is dispatched as a subagent --
-pins `model: "opus"` (Opus 5 @ xhigh) at dispatch again, as does every stage that writes
-or modifies UI code (component scaffolding, the post-approval apply step). The
+The lane that shipped the day before in 0.5.0 is reversed, because reviews on Fable used up
+a model allowance too fast. Every dispatched agent -- the five specialist reviewers, the
+architect, and `craft-team-lead` when it is dispatched as a subagent -- pins
+`model: "opus"` (Opus 5 @ xhigh) at dispatch again, as does every stage that writes or
+modifies UI code (component scaffolding, the post-approval apply step). The
 `FABLE-ESCALATION` attestation lines, the `model: "fable"` pins, and the
 no-`fable`-alias fallback are gone from the six skills, the seven agent files, the docs,
-and the manifest description. The 2026-07-24 "Opus 5 coding/review floor" is current
+and the manifest description. The rule that code and reviews run on Opus 5 is current
 again, and the clause that lets an orchestrator run a specialist review inline when the
 session model is already the strongest tier and the scope is small comes back with it.
 
@@ -223,8 +231,7 @@ Opus 5 executors read every file in five of the six domain clusters (motion,
 accessibility + usability + review, design + methodology, patterns + exemplars,
 performance) against the version-floor registry and Context7, and returned 72
 evidence-backed findings; 140 edits across 55 files land here. The platform +
-cross-platform cluster was not audited in this pass (its executor was cut off by the
-account usage limit) and is the next pass.
+cross-platform cluster was not audited in this pass and is the next one.
 
 ### Examples that could not compile or did not do what their prose said
 
@@ -327,10 +334,10 @@ made to function.
 
 ### The specialists move to the Fable lane
 
-Owner directive 2026-09-01: UI/UX, frontend, and design work (build, modify, review,
-verify, apply) and coding of sufficient criticality or high-or-above difficulty dispatch a
-Fable 5.1 subagent (`model: "fable"` plus `FABLE-ESCALATION: ui-ux-frontend -- <reason>`
-as the first prompt line), never Opus 5, even under a Fable conductor. Every specialist
+UI/UX, frontend, and design work (build, modify, review, verify, apply) and coding of
+sufficient criticality or high-or-above difficulty dispatch a Fable 5.1 subagent
+(`model: "fable"` plus `FABLE-ESCALATION: ui-ux-frontend -- <reason>` as the first prompt
+line), never Opus 5, even under a Fable conductor. Every specialist
 reviewer, the architect, and `craft-team-lead` when dispatched now pin that lane; recon,
 evidence collection, and other non-UI grunt stay on Opus 5 @ xhigh (Sonnet 5 @ xhigh for
 non-coding collection). The lane table, the Fable fan-out budget (10 per wave, 20 per
@@ -398,8 +405,8 @@ says outright that namespaced dispatch strips its Agent tool.
   call.
 - `USAGE.md` still described 82 files in 11 domains; the library is 93 in 13 plus
   `_scaffolding`. `.coderabbit.yaml` said ~95 across 14 domains. Both corrected.
-- The architect's description advertised the author's 88-file vault as a backing source in
-  the public mirror; it now names the vault as optional.
+- The architect's description named the author's own notes as a source, which nobody else
+  has; it now calls them optional.
 - `USAGE.md` troubleshooting covers the two new failure signatures: `References:
   unresolved`, and reviews that never reach Runtime mode.
 
@@ -678,8 +685,8 @@ Producing the first blind baseline is tracked in `tests/README.md`.
 
 ### Repo hygiene
 
-- `CLAUDE.md` gained the fleet-standard `**Extends ~/.claude/CLAUDE.md**` header
-  and a real commands table; "No build/test toolchain" is no longer true.
+- `CLAUDE.md` gained an `**Extends ~/.claude/CLAUDE.md**` header and a real commands
+  table; "No build/test toolchain" is no longer true.
 - `.coderabbit.yaml` added, encoding every repo invariant as a BLOCKING rule and
   excluding the intentionally-defective corpus fixtures from review.
 - The one place an agent depended on the external vault now states a
@@ -692,7 +699,7 @@ Producing the first blind baseline is tracked in `tests/README.md`.
 
 ## 0.2.7 -- 2026-07-16
 
-- `references/design/11-media-content.md` gains a "Text over images: scrim and progressive blur" section (from the UI/UX fundamentals analysis in vault `UI Design/13`): bottom-weighted `LinearGradient` scrim as the default treatment, masked-material progressive blur (`Rectangle().fill(.regularMaterial).mask { LinearGradient }`, the Apple media-catalog sample pattern -- context7-verified; no public variable-blur modifier exists) as the premium layer, contrast checked against the darkest converged region, gradient onset kept below the focal subject, and the Reduce Transparency degradation note. Matching anti-pattern row and severity entries (text-on-raw-photo HIGH; full-frame dim where a scrim was warranted MEDIUM).
+- `references/design/11-media-content.md` gains a "Text over images: scrim and progressive blur" section: bottom-weighted `LinearGradient` scrim as the default treatment, masked-material progressive blur (`Rectangle().fill(.regularMaterial).mask { LinearGradient }`, the Apple media-catalog sample pattern -- context7-verified; no public variable-blur modifier exists) as the premium layer, contrast checked against the darkest converged region, gradient onset kept below the focal subject, and the Reduce Transparency degradation note. Matching anti-pattern row and severity entries (text-on-raw-photo HIGH; full-frame dim where a scrim was warranted MEDIUM).
 
 ## 0.2.6 -- 2026-07-05
 

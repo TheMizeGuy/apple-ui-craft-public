@@ -23,7 +23,7 @@ run "reference and label-owner integrity" node tests/check-references.mjs
 run "scorer selftest"     node tests/harness/selftest.mjs
 run "answer key covers every label (example run)" node tests/harness/score-review.mjs tests/harness/examples/sample-findings.json --min-recall 1 --min-precision 1
 
-# Manifest sanity: the four version-lockstep files must agree, and the JSON must parse.
+# plugin.json, marketplace.json and the newest CHANGELOG.md entry name one version.
 echo "=== manifest and version lockstep"
 if node -e '
 const fs = require("fs");
@@ -49,10 +49,7 @@ else
 fi
 echo
 
-# Model naming: text names model classes only (opus, sonnet, fable). No versioned or dated
-# model ID, no version word such as "<Class> 5", no model: frontmatter pin. CHANGELOG.md is
-# release history, so only the dated-ID rule applies to it. scripts/regenerate-mirror.sh runs
-# the same check as a scrub-gate row.
+# Text names model classes only. CHANGELOG.md is release history: there only dated IDs are refused.
 echo "=== model naming"
 if node -e '
 const fs = require("fs");
