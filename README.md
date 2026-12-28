@@ -36,7 +36,9 @@ The test corpus is 17 short SwiftUI files: 15 hold 24 planted defects and 2 are 
 
 It finds most of what was planted, and about as much again that was not, so both runs miss the pass mark in the last two rows. Most of that surplus is in the code all the same, such as a list with no empty state or a Send button that closes the sheet before the result is known. Start with the CRITICAL and HIGH findings.
 
-Only this one agent has been measured, and only on task flow, navigation, forms, states, layout and platform conventions. Liquid Glass, typography, motion, haptics, accessibility beyond text size, performance, platform integration and app icons have no test files yet. [`tests/README.md`](tests/README.md#all-runs) lists every run, what it missed and how to repeat it.
+The pass mark is a goal and stops no release. One of the ten recorded runs met it: version 0.7.1, on another model. Compared with 0.8.0 the reviewer now reports more small things, while its CRITICAL and HIGH findings fell from 26 in each run to 22 and 23.
+
+Only this one agent has been measured, and only on task flow, navigation, forms, states, layout and platform conventions. Liquid Glass, typography, motion, haptics, accessibility beyond text size, performance, platform integration and app icons have no test files yet. What the design skill makes has not been measured. [`tests/README.md`](tests/README.md#all-runs) lists every run, what it missed and how to repeat it.
 
 `bash tests/run-all.sh` runs the checks that need no model. It takes Node 18 or later and nothing else. It holds 77 tests of the scorer, checks that every citation in the reference library resolves, and checks that the answer key covers every label.
 
@@ -49,10 +51,10 @@ claude plugin marketplace add https://github.com/TheMizeGuy/apple-ui-craft-publi
 # 2. Install the plugin
 claude plugin install apple-ui-craft@apple-ui-craft-public
 
-# 3. Restart Claude Code for the plugin to load
+# 3. Start a new session, or type /reload-plugins in an open one
 ```
 
-After restart, verify with `claude plugin list`. Updates ship through the same channel: when a new release lands, run `claude plugin marketplace update apple-ui-craft-public` then `claude plugin update apple-ui-craft@apple-ui-craft-public`, or accept the update prompt in `/plugin`.
+Check with `claude plugin list`. Updates ship through the same channel: when a new release lands, run `claude plugin marketplace update apple-ui-craft-public` then `claude plugin update apple-ui-craft@apple-ui-craft-public`, or accept the update prompt in `/plugin`.
 
 Manual alternative: `git clone https://github.com/TheMizeGuy/apple-ui-craft-public.git` and load with `claude --plugin-dir <path>`.
 
@@ -105,7 +107,7 @@ Some things cannot be judged from the evidence at hand, and the report says so i
 
 ## Contributing
 
-This repository is generated from a private one, so the next release would overwrite a pull request merged here. Please open an [issue](https://github.com/TheMizeGuy/apple-ui-craft-public/issues) instead.
+This repository is generated from a private one, so the next release would overwrite a pull request merged here. Please open an [issue](https://github.com/TheMizeGuy/apple-ui-craft-public/issues) instead. Left out of this copy are only the notes for the author's own agents, the script that makes it, and entries in source lists that lead to files on the author's machine.
 
 ## License
 
