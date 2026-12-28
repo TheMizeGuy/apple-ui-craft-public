@@ -36,7 +36,7 @@ The test corpus is 17 short SwiftUI files: 15 hold 24 planted defects and 2 are 
 
 It finds most of what was planted, and about as much again that was not, so both runs miss the pass mark in the last two rows. Most of that surplus is in the code all the same, such as a list with no empty state or a Send button that closes the sheet before the result is known. Start with the CRITICAL and HIGH findings.
 
-Only this one agent has been measured, and only on task flow, navigation, forms, states, layout and platform conventions. Liquid Glass, typography, motion, haptics, accessibility beyond text size, performance, platform integration and app icons have no test files yet. [`tests/README.md`](tests/README.md) lists every run, what it missed and how to repeat it.
+Only this one agent has been measured, and only on task flow, navigation, forms, states, layout and platform conventions. Liquid Glass, typography, motion, haptics, accessibility beyond text size, performance, platform integration and app icons have no test files yet. [`tests/README.md`](tests/README.md#all-runs) lists every run, what it missed and how to repeat it.
 
 `bash tests/run-all.sh` runs the checks that need no model. It takes Node 18 or later and nothing else. It holds 77 tests of the scorer, checks that every citation in the reference library resolves, and checks that the answer key covers every label.
 
