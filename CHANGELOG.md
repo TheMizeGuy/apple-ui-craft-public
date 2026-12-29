@@ -2,10 +2,11 @@
 
 All notable changes to `apple-ui-craft` are documented here.
 
-## Unreleased
+## 0.9.1 -- 2026-12-29
 
-Documentation only: the plugin works as it did in 0.9.0.
+Documentation and one row of a reference: the plugin works as it did in 0.9.0.
 
+- `references/design/09-swift-charts.md`: the row on two y-axes in one plot is written anew. Its wording came from a skill that ships with Claude Code and is not ours to license.
 - The README shows a finding from a recorded review, says how much the reviewer found in the last two test runs and where it fell short, and says what has never been measured. It names the six agents and links the two optional tools. In the public repository it asks for an issue instead of a pull request, because each release overwrites the files there.
 - `tests/README.md` lists all ten test runs in one table. Only run 6 meets the pass mark. It says why runs 9 and 10, the ones of 0.9.0, do not, what their unmatched findings are, and that the findings of the two 0.7.3 runs were not kept.
 
