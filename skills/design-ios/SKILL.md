@@ -41,4 +41,5 @@ rendition before you present it. An icon gets no accessibility audit.
 ## Report
 
 The code or the files written, the reasons for the main choices, what was assumed, and whether it was
-built.
+built. When the architect's `Build:` line says `not run`, run its command where the project's rules
+allow it, or name it as still to do.

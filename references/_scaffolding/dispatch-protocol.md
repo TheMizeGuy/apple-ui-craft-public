@@ -33,9 +33,10 @@ you cannot dispatch, call your result a self-check.
 
 ## Evidence
 
-Agents work from the source and the captures you name, and build or boot nothing unless their prompt
-says so: several reviewers doing that at once can stall the machine and the builds beside them. When
-the user asks for a driven review, boot one simulator, on the machine the project's rules name, and
+Reviewers work from the source and the captures you name, and compile, build or boot nothing unless
+their prompt says so: several of them doing that at once can stall the machine and the builds beside
+them. Code in a fix therefore arrives without a typecheck: whoever applies it compiles it. When the
+user asks for a driven review, boot one simulator, on the machine the project's rules name, and
 put `SIMULATOR: <UDID>` in one agent's prompt; the others get its captures. A device goes to one
 agent in the same way.
 

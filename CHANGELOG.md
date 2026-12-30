@@ -2,6 +2,11 @@
 
 All notable changes to `apple-ui-craft` are documented here.
 
+## 0.9.2 -- 2026-12-30
+
+- Reviewers no longer typecheck a suggested fix unless the dispatch says the machine may be used for it. A finding says when its code was not typechecked, and whoever applies it does that.
+- `apple-ui-architect` skips its typecheck where the project's or the user's rules keep agents from compiling. It then gives the command still to run, and `design-ios` runs it where that is allowed or names it as still to do.
+
 ## 0.9.1 -- 2026-12-29
 
 Documentation and one row of a reference: the plugin works as it did in 0.9.0.

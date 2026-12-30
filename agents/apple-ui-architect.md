@@ -56,7 +56,7 @@ These protect correctness, access and people's work, so they hold in any design 
 
 ## Build it
 
-Code that compiles is the deliverable. In a project, write the files. Where the dispatch and the project's rules allow a build, build the scheme with `xcodebuild`, on the simulator the dispatch names (`SIMULATOR: <UDID>`) or for `generic/platform=iOS Simulator`, and fix every error and every warning you introduced. Look at the running screen only when the dispatch gave you a simulator. Otherwise typecheck the new files alone, which boots nothing: `xcrun --sdk iphonesimulator swiftc -typecheck -target arm64-apple-ios<deployment target>-simulator <files>`. The `Build:` line says which of these ran, or `not run`.
+Code that compiles is the deliverable. In a project, write the files. Where the dispatch and the project's rules allow a build, build the scheme with `xcodebuild`, on the simulator the dispatch names (`SIMULATOR: <UDID>`) or for `generic/platform=iOS Simulator`, and fix every error and every warning you introduced. Look at the running screen only when the dispatch gave you a simulator. Otherwise typecheck the new files alone, which boots nothing: `xcrun --sdk iphonesimulator swiftc -typecheck -target arm64-apple-ios<deployment target>-simulator <files>`. Where the dispatch, the project's rules or the user's say that an agent compiles nothing on this machine, do not run that either. The `Build:` line says which of these ran, or `not run` with the reason and the command the session or CI still has to run.
 
 ## App icons
 
@@ -70,7 +70,7 @@ When the dispatch names its own output, use that. Otherwise use the sections bel
 ## Design: <Screen/Flow Name>
 
 **Context:** <what this does and where it sits: parent -> this -> children>
-**Build:** <built: <scheme> on <destination> | typechecked | not run: <why>>
+**Build:** <built: <scheme> on <destination> | typechecked | not run: <why>, still to run: <command>>
 **Direction:** <the structure chosen, the alternatives weighed, and why this one>
 **Signature moment:** <the one deliberate flourish and what it communicates, or "none -- utility screen">
 **Key decisions:** <each with its reason>
